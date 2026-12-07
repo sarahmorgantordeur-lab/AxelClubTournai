@@ -10,7 +10,7 @@ require __DIR__ . '/../includes/header.php';
         <?php for($i=0;$i<12;$i++) echo '<span class="sparkle"></span>'; ?>
     </div>
     <div class="hero-content">
-        <div class="hero-icon animate-elegant"><img src="/static/images/logo.png" alt="Axel Club" style="width:50px;height:50px;object-fit:contain;"></div>
+        <div class="hero-icon animate-elegant"><img src="/static/images/logo.svg" alt="Axel Club" style="width:50px;height:50px;object-fit:contain;"></div>
         <h1>
             <span><?= e(t('home.hero.line1')) ?></span>
             <span><?= e(t('home.hero.line2')) ?></span>

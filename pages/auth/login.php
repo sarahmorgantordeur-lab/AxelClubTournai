@@ -18,7 +18,7 @@ require __DIR__ . '/../../includes/header.php';
 ?>
 <div class="auth-container">
     <div class="auth-box">
-        <div class="auth-icon"><img src="/static/images/logo.png" alt="Axel Club" style="width:50px;height:50px;object-fit:contain;"></div>
+        <div class="auth-icon"><img src="/static/images/logo.svg" alt="Axel Club" style="width:50px;height:50px;object-fit:contain;"></div>
         <h1>Axel Club</h1>
         <h2>Connexion</h2>
         <form method="POST" class="form">

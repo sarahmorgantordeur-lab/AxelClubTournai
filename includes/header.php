@@ -10,7 +10,7 @@ $__body_class = $__body_class ?? '';
 <html lang="<?= e($__locale ?? 'fr') ?>">
 <head>
     <meta charset="UTF-8">
-    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+    <link rel="icon" href="/static/images/logo.svg" type="image/svg+xml">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($__title ?? SITE_NAME) ?></title>
     <?php if (!empty($__meta_desc)): ?>
@@ -27,7 +27,7 @@ $__body_class = $__body_class ?? '';
 <body<?= $__body_class ? ' class="' . e($__body_class) . '"' : '' ?>>
 <nav class="navbar">
     <div class="container">
-        <a href="/"><img src="/static/images/logo.png" alt="Axel Club" class="logo-img"></a>
+        <a href="/"><img src="/static/images/logo.svg" alt="Axel Club" class="logo-img"></a>
         <div class="menu-toggle"><span></span><span></span><span></span></div>
         <ul class="nav-links">
             <?php if (($__body_class ?? '') === 'admin-layout'): ?>
