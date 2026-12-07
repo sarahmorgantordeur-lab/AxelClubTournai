@@ -40,7 +40,7 @@ Application web de gestion pour le club de patinage artistique **Axel Tournai F�
 
 | Composant | Technologie |
 |-----------|-------------|
-| Backend | PHP 8.2 |
+| Backend | PHP 8.5 |
 | Base de données | SQLite (PDO) |
 | Auth | Sessions PHP natives |
 | Hébergement | OVH mutualisé Perso |
@@ -73,7 +73,7 @@ patinage_club/
 └── static/
     ├── css/                # base.css, style.css, home.css, admin.css, auth.css…
     ├── js/                 # nav.js (menu burger + toggle mot de passe)
-    └── images/             # logo.png, favicon.ico
+    └── images/             # logo.svg
 ```
 
 ---
@@ -81,11 +81,13 @@ patinage_club/
 ## Déploiement sur OVH
 
 ### Prérequis
-- Hébergement OVH mutualisé avec PHP 8.0+
+- Hébergement OVH mutualisé avec PHP 8.5 et l’environnement stable64
 - Accès FTP
 - Extension PDO SQLite activée (activée par défaut sur OVH)
 
 ### Étapes
+
+Déposer le fichier `.ovhconfig` dans le dossier racine du site configuré dans OVHcloud (par exemple `/www-git`) pour sélectionner PHP 8.5.
 
 ```bash
 # 1. Uploader les fichiers via FTP
