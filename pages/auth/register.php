@@ -1,5 +1,6 @@
 <?php
 if (is_logged_in()) { redirect('/dashboard'); }
+$sites = site_all();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $username = trim($_POST['username'] ?? '');
@@ -9,6 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $first_name = trim($_POST['first_name'] ?? '');
     $last_name = trim($_POST['last_name'] ?? '');
     $role = in_array($_POST['roles'] ?? '', ['patineur','parent']) ? $_POST['roles'] : 'patineur';
+    $siteIds = array_intersect(array_column($sites, 'id'), (array)($_POST['site_ids'] ?? []));
     if (!$username || !$email || !$password || !$first_name || !$last_name) {
         flash('Tous les champs sont requis.', 'error');
     } elseif ($password !== $confirm) {
@@ -18,7 +20,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (user_find_by_email($email)) {
         flash('Cet email existe déjà.', 'error');
     } else {
-        user_create(['username'=>$username,'email'=>$email,'password'=>$password,'first_name'=>$first_name,'last_name'=>$last_name,'roles'=>[$role]]);
+        get_db()->beginTransaction();
+        $uid = user_create(['username'=>$username,'email'=>$email,'password'=>$password,'first_name'=>$first_name,'last_name'=>$last_name,'roles'=>[$role]]);
+        user_set_sites($uid, $siteIds);
+        get_db()->commit();
         flash('Inscription réussie ! Veuillez vous connecter.', 'success');
         redirect('/auth/login');
     }
@@ -47,6 +52,12 @@ require __DIR__ . '/../../includes/header.php';
                     <option value="parent">Parent</option>
                 </select>
             </div>
+            <fieldset class="form-group">
+                <legend>Sites de patinage</legend>
+                <?php foreach ($sites as $site): ?>
+                <label><input type="checkbox" name="site_ids[]" value="<?= $site['id'] ?>" style="width:auto"> <?= e($site['name']) ?></label>
+                <?php endforeach; ?>
+            </fieldset>
             <div class="form-group"><label>Mot de passe</label>
                 <div class="password-wrapper">
                     <input type="password" name="password" id="pwd1" required minlength="8">

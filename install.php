@@ -114,6 +114,7 @@ $statements = [
 foreach ($statements as $sql) {
     $pdo->exec($sql);
 }
+seed_sites($pdo);
 
 $count = (int)$pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
 if ($count === 0) {

@@ -6,9 +6,9 @@ $stats = [
     'total_users'   => (int)get_db()->query("SELECT COUNT(*) FROM users")->fetchColumn(),
     'total_revenue' => total_revenue(),
 ];
-$recent = users_by_role('patineur');
-usort($recent, fn($a,$b) => strcmp($b['created_at']??'',$a['created_at']??''));
-$recent = array_slice($recent, 0, 5);
+$recent = get_db()->query("SELECT * FROM (
+    SELECT * FROM users WHERE roles LIKE '%\"patineur\"%' ORDER BY created_at DESC, id DESC LIMIT 5
+) ORDER BY name_key(last_name), name_key(first_name), id")->fetchAll();
 $__title = 'Tableau de Bord Admin - Axel Club';
 $__extra_css = ['admin.css'];
 $__body_class = 'admin-layout';

@@ -1,6 +1,6 @@
 <?php
 admin_required();
-$members = get_db()->query("SELECT id,first_name,last_name FROM users ORDER BY last_name,first_name")->fetchAll();
+$members = get_db()->query("SELECT id,first_name,last_name FROM users ORDER BY name_key(last_name), name_key(first_name), id")->fetchAll();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $uid = (int)($_POST['user_id'] ?? 0);

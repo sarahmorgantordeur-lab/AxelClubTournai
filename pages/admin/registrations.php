@@ -1,12 +1,14 @@
 <?php
 admin_required();
 $groups = group_all();
+$sites = site_all();
+$memberSites = get_db()->query("SELECT user_id, site_id FROM user_sites")->fetchAll(PDO::FETCH_GROUP | PDO::FETCH_COLUMN);
 $selected_group = isset($_GET['group_id']) ? (int)$_GET['group_id'] : null;
 if ($selected_group) {
-    $stmt = get_db()->prepare("SELECT u.* FROM users u WHERE u.group_id=? AND u.roles LIKE '%\"patineur\"%' ORDER BY u.last_name,u.first_name");
+    $stmt = get_db()->prepare("SELECT u.* FROM users u WHERE u.group_id=? AND u.roles LIKE '%\"patineur\"%' ORDER BY name_key(u.last_name), name_key(u.first_name), u.id");
     $stmt->execute([$selected_group]);
     $members_in = array_map('decode_user', $stmt->fetchAll());
-    $stmt2 = get_db()->prepare("SELECT u.* FROM users u WHERE (u.group_id!=? OR u.group_id IS NULL) AND u.roles LIKE '%\"patineur\"%' ORDER BY u.last_name,u.first_name");
+    $stmt2 = get_db()->prepare("SELECT u.* FROM users u WHERE (u.group_id!=? OR u.group_id IS NULL) AND u.roles LIKE '%\"patineur\"%' ORDER BY name_key(u.last_name), name_key(u.first_name), u.id");
     $stmt2->execute([$selected_group]);
     $members_out = array_map('decode_user', $stmt2->fetchAll());
 } else {
@@ -60,6 +62,10 @@ require __DIR__ . '/../../includes/header.php';
                 <span><?= e($m['first_name']) ?> <?= e($m['last_name']) ?></span>
                 <form method="POST" action="/admin/registrations/register/<?= $m['id'] ?>?group_id=<?= $selected_group ?>">
                     <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
+                    <?php foreach ($sites as $site): ?>
+                    <label><input type="checkbox" name="site_ids[]" value="<?= $site['id'] ?>"
+                        <?= in_array($site['id'], $memberSites[$m['id']] ?? []) ? 'checked' : '' ?>> <?= e($site['name']) ?></label>
+                    <?php endforeach; ?>
                     <button type="submit" class="btn btn-primary btn-sm">Inscrire</button>
                 </form>
             </li>

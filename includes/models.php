@@ -27,7 +27,7 @@ function decode_user(?array $row): ?array {
 }
 
 function users_by_role(string $role): array {
-    $stmt = get_db()->prepare("SELECT * FROM users WHERE roles LIKE ? ORDER BY last_name, first_name");
+    $stmt = get_db()->prepare("SELECT * FROM users WHERE roles LIKE ? ORDER BY name_key(last_name), name_key(first_name), id");
     $stmt->execute(['%"' . $role . '"%']);
     return array_map('decode_user', $stmt->fetchAll());
 }
@@ -92,13 +92,13 @@ function user_attendances(int $user_id): array {
 }
 
 function user_get_children(int $user_id): array {
-    $stmt = get_db()->prepare("SELECT u.* FROM users u JOIN parent_child pc ON u.id=pc.child_id WHERE pc.parent_id=?");
+    $stmt = get_db()->prepare("SELECT u.* FROM users u JOIN parent_child pc ON u.id=pc.child_id WHERE pc.parent_id=? ORDER BY name_key(u.last_name), name_key(u.first_name), u.id");
     $stmt->execute([$user_id]);
     return array_map('decode_user', $stmt->fetchAll());
 }
 
 function user_get_parents(int $user_id): array {
-    $stmt = get_db()->prepare("SELECT u.* FROM users u JOIN parent_child pc ON u.id=pc.parent_id WHERE pc.child_id=?");
+    $stmt = get_db()->prepare("SELECT u.* FROM users u JOIN parent_child pc ON u.id=pc.parent_id WHERE pc.child_id=? ORDER BY name_key(u.last_name), name_key(u.first_name), u.id");
     $stmt->execute([$user_id]);
     return array_map('decode_user', $stmt->fetchAll());
 }
@@ -164,7 +164,7 @@ function group_delete(int $id): void {
 // ---- Attendance ----
 
 function attendance_recent(int $limit = 50): array {
-    $stmt = get_db()->prepare("SELECT a.*, u.first_name, u.last_name, s.name as site_name FROM attendances a JOIN users u ON a.user_id=u.id LEFT JOIN sites s ON a.site_id=s.id ORDER BY a.session_date DESC LIMIT ?");
+    $stmt = get_db()->prepare("SELECT * FROM (SELECT a.*, u.first_name, u.last_name, s.name as site_name FROM attendances a JOIN users u ON a.user_id=u.id LEFT JOIN sites s ON a.site_id=s.id ORDER BY a.session_date DESC LIMIT ?) ORDER BY name_key(last_name), name_key(first_name), session_date DESC");
     $stmt->execute([$limit]);
     return $stmt->fetchAll();
 }
@@ -184,7 +184,7 @@ function site_all(): array {
 
 function payment_records_paginated(int $page, int $per_page = 10): array {
     return paginate(
-        "SELECT pr.*, u.first_name, u.last_name FROM payment_records pr JOIN users u ON pr.user_id=u.id ORDER BY pr.payment_date DESC",
+        "SELECT pr.*, u.first_name, u.last_name FROM payment_records pr JOIN users u ON pr.user_id=u.id ORDER BY name_key(u.last_name), name_key(u.first_name), u.id, pr.payment_date DESC",
         [], $page, $per_page
     );
 }

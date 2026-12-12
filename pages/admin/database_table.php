@@ -14,7 +14,8 @@ $total = (int)$pdo->query("SELECT COUNT(*) FROM \"$table_name\"")->fetchColumn()
 $total_pages = max(1, (int)ceil($total / $per_page));
 $page = min($page, $total_pages);
 $offset = ($page-1)*$per_page;
-$rows = $pdo->query("SELECT * FROM \"$table_name\" LIMIT $per_page OFFSET $offset")->fetchAll();
+$order = $table_name === 'users' ? 'ORDER BY name_key(last_name), name_key(first_name), id' : '';
+$rows = $pdo->query("SELECT * FROM \"$table_name\" $order LIMIT $per_page OFFSET $offset")->fetchAll();
 $cols = $rows ? array_keys($rows[0]) : [];
 $__title = "Table $table_name - Admin";
 $__extra_css = ['admin.css'];
