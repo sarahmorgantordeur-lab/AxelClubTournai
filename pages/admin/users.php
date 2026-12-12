@@ -93,12 +93,11 @@ require __DIR__ . '/../../includes/header.php';
     <section class="admin-section"><div class="admin-section-body">
         <?php if ($users): ?>
         <div class="table-container"><table class="table">
-            <thead><tr><th>Nom</th><th>Email</th><th>Rôles</th><th>Groupe</th><?php if ($show_fees): ?><th>Payé</th><th>Reste à payer</th><?php endif; ?><th>Statut</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Nom</th><th>Rôles</th><th>Groupe</th><?php if ($show_fees): ?><th>Payé</th><th>Reste à payer</th><?php endif; ?><th>Statut</th><th>Actions</th></tr></thead>
             <tbody>
             <?php foreach ($users as $u): $ug=user_group($u['id']); ?>
             <tr>
                 <td><strong><?= e($u['first_name']) ?> <?= e($u['last_name']) ?></strong></td>
-                <td><?= e($u['email']) ?></td>
                 <td><?php foreach($u['roles'] as $r): ?><span class="badge badge-info" style="margin-right:2px;"><?= e($r) ?></span><?php endforeach; ?></td>
                 <td><?= e($ug ? $ug['name'] : '-') ?></td>
                 <?php if ($show_fees): $fee = user_has_role($u, 'patineur') ? member_fee((int)$u['id'], fee_season()) : null; $left = $fee['remaining'] ?? null; ?>

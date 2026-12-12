@@ -73,13 +73,7 @@ require __DIR__ . '/../../includes/header.php';
         </div>
         <?php if ($patineurs): ?>
         <div class="form-group"><label>Enfants (si rôle Parent)</label>
-            <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem;">
-                <?php foreach ($patineurs as $p): ?>
-                <label style="display:flex;align-items:center;gap:.4rem;cursor:pointer;">
-                    <input type="checkbox" name="children[]" value="<?= $p['id'] ?>"> <?= e($p['first_name']) ?> <?= e($p['last_name']) ?>
-                </label>
-                <?php endforeach; ?>
-            </div>
+            <?php $user_children = []; ?><?php require __DIR__ . '/../../includes/child_select.php'; ?>
         </div>
         <?php endif; ?>
         <div style="display:flex;gap:var(--space-sm);margin-top:var(--space-md);">

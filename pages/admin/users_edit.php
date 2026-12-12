@@ -5,6 +5,7 @@ $user = user_find($uid) or (flash('Utilisateur introuvable.','error') && redirec
 $groups = group_all(); $sites = site_all(); $patineurs = users_by_role('patineur');
 $user_sites = array_column(user_get_sites($uid), 'id');
 $user_children = array_column(user_get_children($uid), 'id');
+$patineurs = array_filter($patineurs, fn($p) => (int)$p['id'] !== $uid);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $roles = $_POST['roles'] ?? ['patineur'];
@@ -83,13 +84,7 @@ require __DIR__ . '/../../includes/header.php';
         </div>
         <?php if ($patineurs): ?>
         <div class="form-group"><label>Enfants (si rôle Parent)</label>
-            <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem;">
-                <?php foreach ($patineurs as $p): if ($p['id']===$uid) continue; ?>
-                <label style="display:flex;align-items:center;gap:.4rem;cursor:pointer;">
-                    <input type="checkbox" name="children[]" value="<?= $p['id'] ?>" <?= in_array($p['id'],$user_children)?'checked':'' ?>> <?= e($p['first_name']) ?> <?= e($p['last_name']) ?>
-                </label>
-                <?php endforeach; ?>
-            </div>
+            <?php require __DIR__ . '/../../includes/child_select.php'; ?>
         </div>
         <?php endif; ?>
         <div style="display:flex;gap:var(--space-sm);margin-top:var(--space-md);">

@@ -1,11 +1,11 @@
 <?php
 admin_required();
-$members = get_db()->query("SELECT id,first_name,last_name FROM users ORDER BY name_key(last_name), name_key(first_name), id")->fetchAll();
+$members = users_by_role('patineur');
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $uid = (int)($_POST['user_id'] ?? 0);
     $amount = (float)($_POST['amount'] ?? 0);
-    if (!$uid || $amount <= 0) { flash('Membre et montant requis.', 'error'); redirect('/admin/payments/add'); }
+    if (!in_array($uid, array_map('intval', array_column($members, 'id')), true) || $amount <= 0) { flash('Patineur et montant requis.', 'error'); redirect('/admin/payments/add'); }
     $date = $_POST['payment_date'] ?? '' ?: date('Y-m-d');
     if (!DateTime::createFromFormat('!Y-m-d', $date)) { flash('Date invalide.', 'error'); redirect('/admin/payments/add'); }
     payment_record_create([
@@ -35,9 +35,9 @@ require __DIR__ . '/../../includes/header.php';
     <form method="POST" class="form">
         <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
         <div class="form-row">
-            <div class="form-group"><label>Membre *</label>
+            <div class="form-group"><label>Patineur *</label>
                 <select name="user_id" required style="width:100%;padding:10px 14px;border:1px solid var(--silver-light);border-radius:var(--radius-sm);background:var(--crystal-white);font-size:.95rem;">
-                    <option value="">-- Sélectionner un membre --</option>
+                    <option value="">-- Sélectionner un patineur --</option>
                     <?php foreach ($members as $m): ?><option value="<?= $m['id'] ?>"<?= (int)$m['id'] === $selected ? ' selected' : '' ?>><?= e($m['last_name']) ?> <?= e($m['first_name']) ?></option><?php endforeach; ?>
                 </select>
             </div>

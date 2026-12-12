@@ -2,6 +2,11 @@
 login_required();
 $user = auth_user();
 $fee = user_has_role($user, 'patineur') ? member_fee((int)$user['id'], fee_season()) : null;
+$is_parent = user_has_role($user, 'parent');
+if ($is_parent) {
+    $patineurs = array_filter(users_by_role('patineur'), fn($p) => $p['id'] !== $user['id']);
+    $user_children = array_column(user_get_children($user['id']), 'id');
+}
 $__title = 'Mon Profil - Axel Club';
 $__extra_css = ['admin.css', 'auth.css', 'dashboard.css'];
 $__active = 'profile';
@@ -56,6 +61,17 @@ require __DIR__ . '/../../includes/header.php';
             <?php endforeach; ?>
         </ul>
         <?php else: ?><p>Aucun paiement enregistré pour cette saison.</p><?php endif; ?>
+    </div>
+    <?php endif; ?>
+
+    <?php if ($is_parent): ?>
+    <div class="profile-card">
+        <h3>Mes enfants</h3>
+        <form method="POST" action="/auth/profile/children" class="form" style="margin-top:var(--space-md);">
+            <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
+            <?php require __DIR__ . '/../../includes/child_select.php'; ?>
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </form>
     </div>
     <?php endif; ?>
 

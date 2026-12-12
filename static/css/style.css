@@ -848,3 +848,13 @@ footer .footer-credit {
 .fee-cell { white-space: nowrap; }
 .fee-cell.is-due { color: var(--danger); font-weight: 600; }
 .fee-cell.is-paid { color: var(--success); font-weight: 600; }
+.child-selects { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-sm); margin-top: .5rem; }
+.child-selects select {
+    width: 100%;
+    max-width: 420px;
+    padding: 10px 14px;
+    border: 1px solid var(--silver-light);
+    border-radius: var(--radius-sm);
+    background: var(--crystal-white);
+    font-size: 1rem;
+}

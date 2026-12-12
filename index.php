@@ -29,6 +29,7 @@ $routes = [
     'auth/logout'           => 'pages/auth/logout.php',
     'auth/profile'          => 'pages/auth/profile.php',
     'auth/profile/edit'     => 'pages/auth/profile_edit.php',
+    'auth/profile/children' => 'pages/auth/profile_children.php',
     'auth/change-password'  => 'pages/auth/change_password.php',
     'dashboard'             => 'pages/main/dashboard.php',
     'my-attendance'         => 'pages/main/attendance.php',

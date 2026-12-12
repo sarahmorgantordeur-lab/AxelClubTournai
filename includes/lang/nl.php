@@ -82,8 +82,6 @@ return [
     'groups.schedule_table.day.saturday' => 'Zaterdag',
     'groups.schedule.label' => 'Uurrooster',
     'groups.schedule.tbd' => 'Te bevestigen',
-    'groups.members.label' => 'Leden',
-    'groups.members.count' => '{count} leden',
     'groups.price.label' => 'Tarief',
     'groups.price.per_season' => '€{price} / seizoen',
     'groups.price.on_request' => 'Op aanvraag',

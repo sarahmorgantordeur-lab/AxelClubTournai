@@ -82,8 +82,6 @@ return [
     'groups.schedule_table.day.saturday' => 'Samedi',
     'groups.schedule.label' => 'Horaires',
     'groups.schedule.tbd' => 'À confirmer',
-    'groups.members.label' => 'Membres',
-    'groups.members.count' => '{count} membres',
     'groups.price.label' => 'Tarif',
     'groups.price.per_season' => '{price}€ / saison',
     'groups.price.on_request' => 'Sur demande',

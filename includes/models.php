@@ -107,7 +107,7 @@ function user_set_children(int $user_id, array $child_ids): void {
     $pdo = get_db();
     $pdo->prepare("DELETE FROM parent_child WHERE parent_id=?")->execute([$user_id]);
     $stmt = $pdo->prepare("INSERT OR IGNORE INTO parent_child (parent_id, child_id) VALUES (?,?)");
-    foreach ($child_ids as $cid) $stmt->execute([$user_id, (int)$cid]);
+    foreach (array_filter($child_ids) as $cid) $stmt->execute([$user_id, (int)$cid]);
 }
 
 function user_get_sites(int $user_id): array {

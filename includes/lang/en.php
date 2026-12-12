@@ -82,8 +82,6 @@ return [
     'groups.schedule_table.day.saturday' => 'Saturday',
     'groups.schedule.label' => 'Schedule',
     'groups.schedule.tbd' => 'To be confirmed',
-    'groups.members.label' => 'Members',
-    'groups.members.count' => '{count} members',
     'groups.price.label' => 'Price',
     'groups.price.per_season' => '€{price} / season',
     'groups.price.on_request' => 'On request',

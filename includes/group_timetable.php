@@ -57,13 +57,6 @@ foreach ($storedGroups as $storedGroup) {
                 <?php endforeach; ?>
                 <?php if ($g): ?>
                 <div class="group-info-item">
-                    <div class="group-info-icon">👥</div>
-                    <div class="group-info-text">
-                        <label><?= e(t('groups.members.label')) ?></label>
-                        <span><?= e(t('groups.members.count', ['count' => group_member_count($g['id'])])) ?></span>
-                    </div>
-                </div>
-                <div class="group-info-item">
                     <div class="group-info-icon">💰</div>
                     <div class="group-info-text">
                         <label><?= e(t('groups.price.label')) ?></label>
