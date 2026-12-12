@@ -462,6 +462,66 @@
     gap: var(--space-xs);
 }
 
+.export-menu {
+    position: relative;
+}
+
+.export-menu summary {
+    list-style: none;
+}
+
+.export-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.export-menu-arrow {
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform var(--transition-fast);
+}
+
+.export-menu[open] .export-menu-arrow {
+    margin-top: 4px;
+    transform: rotate(225deg);
+}
+
+.export-menu-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 50;
+    padding: 6px;
+    background: white;
+    border: 1px solid var(--ice-medium);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-strong);
+}
+
+.export-menu-list a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    color: var(--ice-deep);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.export-menu-list a:hover,
+.export-menu-list a:focus-visible {
+    background: var(--ice-light);
+}
+
+.export-menu-list .member-tab-count {
+    background: var(--ice-light);
+}
+
 /* Recherche de membres */
 .member-search {
     display: flex;

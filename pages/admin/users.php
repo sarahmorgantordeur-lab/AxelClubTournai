@@ -1,12 +1,12 @@
 <?php
 admin_required();
+$role_filter = in_array($_GET['role'] ?? '', ['patineur','parent','admin'], true) ? $_GET['role'] : '';
 $export = $_GET['export'] ?? '';
 if ($export === 'xlsx' || $export === 'licences') {
     require __DIR__ . '/../../includes/member_export.php';
-    $export === 'licences' ? export_licenses(get_db()) : export_members(get_db());
+    $export === 'licences' ? export_licenses(get_db(), $role_filter) : export_members(get_db(), $role_filter);
     exit;
 }
-$role_filter = in_array($_GET['role'] ?? '', ['patineur','parent','admin'], true) ? $_GET['role'] : '';
 $q = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
 $params = [];
 $where = 'WHERE 1=1';
@@ -55,8 +55,16 @@ require __DIR__ . '/../../includes/header.php';
     <div class="page-header">
         <h2>Gestion des Membres</h2>
         <div class="member-exports">
-            <a href="/admin/users?export=xlsx" class="btn btn-outline">Exporter tous les e-mails (Excel)</a>
-            <a href="/admin/users?export=licences" class="btn btn-outline">Exporter les licences (Excel)</a>
+            <?php foreach (['xlsx' => 'Exporter les e-mails (Excel)', 'licences' => 'Exporter les licences (Excel)'] as $type => $export_label): ?>
+            <details class="export-menu" name="member-export">
+                <summary class="btn btn-outline"><?= e($export_label) ?> <span class="export-menu-arrow" aria-hidden="true"></span></summary>
+                <div class="export-menu-list">
+                    <?php foreach ($role_tabs as $role => [$label]): ?>
+                    <a href="/admin/users?export=<?= $type ?>&amp;role=<?= e($role) ?>"><?= e($label) ?> <span class="member-tab-count"><?= $role_counts[$role] ?></span></a>
+                    <?php endforeach; ?>
+                </div>
+            </details>
+            <?php endforeach; ?>
         </div>
         <a href="/admin/users/create" class="btn btn-primary">+ Ajouter</a>
     </div>
@@ -117,4 +125,16 @@ require __DIR__ . '/../../includes/header.php';
         <?php endif; ?>
     </div></section>
 </div>
+<script>
+// Ferme les menus d'export après un choix, un clic à l'extérieur ou Échap
+(() => {
+    const close = () => document.querySelectorAll('.export-menu[open]').forEach(m => { m.open = false; });
+    document.addEventListener('click', e => { if (!e.target.closest('.export-menu summary')) close(); });
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        document.activeElement.closest('.export-menu')?.querySelector('summary').focus();
+        close();
+    });
+})();
+</script>
 <?php require __DIR__ . '/../../includes/footer.php'; ?>

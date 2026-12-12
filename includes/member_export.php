@@ -1,5 +1,6 @@
 <?php
-function member_rows(PDO $pdo): Generator {
+// $role vide = tous les membres ; sinon 'patineur', 'parent' ou 'admin'.
+function member_rows(PDO $pdo, string $role = ''): Generator {
     yield ['Type', 'Groupe', 'Nom', 'Prénom', 'E-mail'];
     $sql = <<<'SQL'
         WITH types(role, label, priority) AS (
@@ -14,31 +15,35 @@ function member_rows(PDO $pdo): Generator {
         LEFT JOIN types t ON EXISTS (SELECT 1 FROM json_each(u.roles) WHERE value = t.role)
         LEFT JOIN family f ON t.role = 'parent' AND f.parent_id = u.id
         LEFT JOIN groups g ON g.id = COALESCE(f.group_id, u.group_id)
+        WHERE :role = '' OR t.role = :role
         ORDER BY COALESCE(t.priority, 4), g.name IS NULL, name_key(COALESCE(g.name,'')),
                  name_key(u.last_name), name_key(u.first_name), u.id
         SQL;
-    $stmt = $pdo->query($sql);
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute(['role' => $role]);
     while ($row = $stmt->fetch(PDO::FETCH_NUM)) {
         $row[0] ??= 'Autre';
         yield $row;
     }
 }
 
-function license_rows(PDO $pdo): Generator {
+function license_rows(PDO $pdo, string $role = ''): Generator {
     yield ['Nom', 'Prénom', 'Numéro de licence'];
-    $stmt = $pdo->query("SELECT last_name, first_name, COALESCE(license_number, '') FROM users
+    $stmt = $pdo->prepare("SELECT last_name, first_name, COALESCE(license_number, '') FROM users
+        WHERE :role = '' OR EXISTS (SELECT 1 FROM json_each(roles) WHERE value = :role)
         ORDER BY name_key(last_name), name_key(first_name), id");
+    $stmt->execute(['role' => $role]);
     while ($row = $stmt->fetch(PDO::FETCH_NUM)) {
         yield $row;
     }
 }
 
-function export_members(PDO $pdo): void {
-    export_xlsx(member_rows($pdo), [23, 23, 23, 23, 42], 'Membres', 'membres');
+function export_members(PDO $pdo, string $role = ''): void {
+    export_xlsx(member_rows($pdo, $role), [23, 23, 23, 23, 42], 'Membres', 'membres' . ($role ? "-{$role}s" : ''));
 }
 
-function export_licenses(PDO $pdo): void {
-    export_xlsx(license_rows($pdo), [23, 23, 23], 'Licences', 'licences');
+function export_licenses(PDO $pdo, string $role = ''): void {
+    export_xlsx(license_rows($pdo, $role), [23, 23, 23], 'Licences', 'licences' . ($role ? "-{$role}s" : ''));
 }
 
 /** @param int[] $widths Largeur de chaque colonne (26 colonnes maximum). */
