@@ -95,7 +95,6 @@ require __DIR__ . '/../../includes/header.php';
                 <div class="info-item"><label>Nom du groupe</label><span><?= e($grp['name']) ?></span></div>
                 <div class="info-item"><label>Horaires</label><span><?= nl2br(e($grp['schedule'] ?: 'À confirmer')) ?></span></div>
                 <div class="info-item"><label>Tarif par saison</label><span><?= $grp['price_per_season'] ? number_format($grp['price_per_season'],2).'€' : '-' ?></span></div>
-                <div class="info-item"><label>Membres</label><span><?= group_member_count($grp['id']) ?> membres</span></div>
             </div>
         </div>
     </div>
