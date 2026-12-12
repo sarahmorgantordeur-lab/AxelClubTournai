@@ -455,6 +455,13 @@
     font-size: 0.9rem;
 }
 
+.member-exports {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-xs);
+}
+
 /* Recherche de membres */
 .member-search {
     display: flex;

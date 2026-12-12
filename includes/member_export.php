@@ -24,7 +24,25 @@ function member_rows(PDO $pdo): Generator {
     }
 }
 
+function license_rows(PDO $pdo): Generator {
+    yield ['Nom', 'Prénom', 'Numéro de licence'];
+    $stmt = $pdo->query("SELECT last_name, first_name, COALESCE(license_number, '') FROM users
+        ORDER BY name_key(last_name), name_key(first_name), id");
+    while ($row = $stmt->fetch(PDO::FETCH_NUM)) {
+        yield $row;
+    }
+}
+
 function export_members(PDO $pdo): void {
+    export_xlsx(member_rows($pdo), [23, 23, 23, 23, 42], 'Membres', 'membres');
+}
+
+function export_licenses(PDO $pdo): void {
+    export_xlsx(license_rows($pdo), [23, 23, 23], 'Licences', 'licences');
+}
+
+/** @param int[] $widths Largeur de chaque colonne (26 colonnes maximum). */
+function export_xlsx(iterable $rows, array $widths, string $sheet_name, string $filename): void {
     if (!class_exists(ZipArchive::class)) {
         flash("L’extension PHP ZIP est nécessaire pour l’export Excel.", 'error');
         redirect('/admin/users');
@@ -53,7 +71,7 @@ function export_members(PDO $pdo): void {
             XML);
         $zip->addFromString('xl/workbook.xml', <<<XML
             <workbook xmlns="$sheet" xmlns:r="$rel">
-              <sheets><sheet name="Membres" sheetId="1" r:id="rId1"/></sheets>
+              <sheets><sheet name="$sheet_name" sheetId="1" r:id="rId1"/></sheets>
             </workbook>
             XML);
         $zip->addFromString('xl/_rels/workbook.xml.rels', <<<XML
@@ -61,13 +79,19 @@ function export_members(PDO $pdo): void {
               <Relationship Id="rId1" Type="$rel/worksheet" Target="worksheets/sheet1.xml"/>
             </Relationships>
             XML);
+        $cols = '';
+        foreach ($widths as $i => $width) {
+            $n = $i + 1;
+            $cols .= "<col min=\"$n\" max=\"$n\" width=\"$width\" customWidth=\"1\"/>";
+        }
+        $last_col = chr(64 + count($widths));
         $xml = <<<XML
             <worksheet xmlns="$sheet">
               <sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
-              <cols><col min="1" max="4" width="23" customWidth="1"/><col min="5" max="5" width="42" customWidth="1"/></cols>
+              <cols>$cols</cols>
               <sheetData>
             XML;
-        foreach (member_rows($pdo) as $index => $row) {
+        foreach ($rows as $index => $row) {
             $number = $index + 1;
             $xml .= '<row r="' . $number . '">';
             foreach ($row as $col => $value) {
@@ -78,13 +102,13 @@ function export_members(PDO $pdo): void {
             }
             $xml .= '</row>';
         }
-        $xml .= '</sheetData><autoFilter ref="A1:E' . $number . '"/></worksheet>';
+        $xml .= '</sheetData><autoFilter ref="A1:' . $last_col . $number . '"/></worksheet>';
         $zip->addFromString('xl/worksheets/sheet1.xml', $xml);
         if (!$zip->close()) {
             throw new RuntimeException('Écriture du classeur impossible.');
         }
         header("Content-Type: $mime.sheet");
-        header('Content-Disposition: attachment; filename="membres-' . date('Y-m-d') . '.xlsx"');
+        header('Content-Disposition: attachment; filename="' . $filename . '-' . date('Y-m-d') . '.xlsx"');
         header('Cache-Control: private, no-store');
         readfile($path);
     } finally {

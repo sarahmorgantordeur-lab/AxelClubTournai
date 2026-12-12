@@ -1,8 +1,9 @@
 <?php
 admin_required();
-if (($_GET['export'] ?? '') === 'xlsx') {
+$export = $_GET['export'] ?? '';
+if ($export === 'xlsx' || $export === 'licences') {
     require __DIR__ . '/../../includes/member_export.php';
-    export_members(get_db());
+    $export === 'licences' ? export_licenses(get_db()) : export_members(get_db());
     exit;
 }
 $role_filter = in_array($_GET['role'] ?? '', ['patineur','parent','admin'], true) ? $_GET['role'] : '';
@@ -53,7 +54,10 @@ require __DIR__ . '/../../includes/header.php';
 <div class="container admin-container">
     <div class="page-header">
         <h2>Gestion des Membres</h2>
-        <a href="/admin/users?export=xlsx" class="btn btn-outline">Exporter tous les e-mails (Excel)</a>
+        <div class="member-exports">
+            <a href="/admin/users?export=xlsx" class="btn btn-outline">Exporter tous les e-mails (Excel)</a>
+            <a href="/admin/users?export=licences" class="btn btn-outline">Exporter les licences (Excel)</a>
+        </div>
         <a href="/admin/users/create" class="btn btn-primary">+ Ajouter</a>
     </div>
     <form method="get" class="member-search" role="search">
