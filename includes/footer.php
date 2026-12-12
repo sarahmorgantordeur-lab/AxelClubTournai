@@ -36,7 +36,7 @@
         </div>
         <div class="footer-bottom">
             <div class="footer-bottom-content">
-                <p>&copy; <?= t('footer.copyright', ['year' => date('Y')]) ?></p>
+                <p> <?= t('footer.copyright', ['year' => date('Y')]) ?></p>
                 <p>
                     <a href="/mentions-legales" style="color:rgba(255,255,255,0.5);font-size:0.8rem;"><?= e(t('footer.legal')) ?></a>
                     · <a href="/reglement-interieur" style="color:rgba(255,255,255,0.5);font-size:0.8rem;"><?= e(t('footer.roi')) ?></a>
