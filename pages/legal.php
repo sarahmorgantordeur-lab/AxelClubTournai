@@ -10,7 +10,7 @@ $__team = [
     ['name' => 'Isabelle Dupriez', 'role' => t('legal.team.role.secretary')],
     ['name' => 'Élisabeth Piers', 'role' => t('legal.team.role.coach')],
     ['name' => 'Patricia Adam', 'role' => t('legal.team.role.admin')],
-    ['name' => 'Sarah Tordeur', 'role' => t('legal.team.role.admin')],
+    ['name' => 'Sarah Tordeur', 'role' => t('legal.team.role.treasurer')],
 ];
 ?>
 <div class="legal-container">
