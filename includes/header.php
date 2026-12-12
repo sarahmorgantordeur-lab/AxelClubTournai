@@ -11,6 +11,9 @@ $__body_class = $__body_class ?? '';
 <head>
     <meta charset="UTF-8">
     <link rel="icon" href="/static/images/logo.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/images/apple-touch-icon.png">
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="apple-mobile-web-app-title" content="Axel Club">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($__title ?? SITE_NAME) ?></title>
     <?php if (!empty($__meta_desc)): ?>
