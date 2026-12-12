@@ -33,8 +33,15 @@ foreach ($storedGroups as $storedGroup) {
                     <div class="group-info-icon" aria-hidden="true">🕐</div>
                     <div class="group-info-text"><label><?= e(t('groups.schedule.label')) ?></label></div>
                 </div>
-                <?php if (!$group['periods']): ?><p><?= e($g['schedule'] ?: t('groups.schedule.tbd')) ?></p><?php endif; ?>
-                <?php foreach ($group['periods'] as $period): ?>
+                <?php $admin_lines = group_schedule_lines($g['schedule'] ?? null); ?>
+                <?php if ($admin_lines): // L'horaire saisi dans l'admin prime sur celui du document ?>
+                <section class="timetable-period">
+                    <ul>
+                        <?php foreach ($admin_lines as $line): ?><li><strong><?= e($line) ?></strong></li><?php endforeach; ?>
+                    </ul>
+                </section>
+                <?php elseif (!$group['periods']): ?><p><?= e(t('groups.schedule.tbd')) ?></p><?php endif; ?>
+                <?php foreach ($admin_lines ? [] : $group['periods'] as $period): ?>
                 <section class="timetable-period">
                     <h4><?= e(t('groups.timetable.' . $period['key'])) ?></h4>
                     <ul>

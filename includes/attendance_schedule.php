@@ -35,25 +35,87 @@ function schedule_periods_on(DateTimeInterface $when): array {
     return in_array('holidays', $active, true) ? array_values(array_diff($active, ['regular'])) : $active;
 }
 
-/** Créneau du groupe à ce moment, ou null. Les créneaux sans heure fixée sont ignorés. */
-function group_slot_at(string $group_name, DateTimeInterface $when): ?array {
-    static $schedules = null;
-    $schedules ??= array_column(array_map(
-        fn($g) => [group_schedule_key($g['name']), $g['periods']], group_schedules()), 1, 0);
+// Horaire saisi dans l'admin : un créneau par ligne (ou séparés par « ; »).
+function group_schedule_lines(?string $schedule): array {
+    return array_values(array_filter(array_map('trim', preg_split('/[\r\n;]+/', $schedule ?? '')), 'strlen'));
+}
+
+/**
+ * Comprend un horaire saisi librement, ex. « Mardi et mercredi 18h-19h30 (Tournai) ».
+ * Une ligne qui parle de vacances (sauf « hors vacances ») ne vaut que pendant celles-ci.
+ */
+function parse_group_schedule(string $schedule): array {
+    $days = ['lun' => 'monday', 'mar' => 'tuesday', 'mer' => 'wednesday', 'jeu' => 'thursday',
+             'ven' => 'friday', 'sam' => 'saturday', 'dim' => 'sunday'];
+    $pattern = '/\b(lun|mar|mer|jeu|ven|sam|dim)(?:di|credi|dredi|edi|anche)?s?\b'
+        . '|(\d{1,2})(?:\s*[h:]\s*(\d{2})?)?\s*(?:-|–|—|a)\s*(\d{1,2})\s*[h:]\s*(\d{2})?/u';
+    $slots = [];
+    foreach (group_schedule_lines($schedule) as $line) {
+        $line = name_key(str_replace("\u{00A0}", ' ', $line));
+        $places = array_values(array_filter(['Tournai', 'Wasquehal'], fn($p) => str_contains($line, strtolower($p))));
+        $holidays = str_contains($line, 'vacances') && !str_contains($line, 'hors');
+        $current = [];
+        $after_time = false;
+        preg_match_all($pattern, $line, $tokens, PREG_SET_ORDER);
+        foreach ($tokens as $t) {
+            if ($t[1] !== '') {
+                if ($after_time) $current = [];
+                $current[] = $days[$t[1]];
+                $after_time = false;
+                continue;
+            }
+            $after_time = true;
+            foreach ($current as $day) {
+                $slots[] = [
+                    'day'      => $day,
+                    'start'    => (int)$t[2] * 60 + (int)$t[3],
+                    'end'      => (int)$t[4] * 60 + (int)($t[5] ?? 0),
+                    'place'    => count($places) === 1 ? $places[0] : null,
+                    'holidays' => $holidays,
+                ];
+            }
+        }
+    }
+    return $slots;
+}
+
+/** Créneaux d'un groupe valables à cette date : horaire de l'admin s'il est rempli, sinon document. */
+function group_slots_on(array $group, DateTimeInterface $when): array {
     $active = schedule_periods_on($when);
+    if (group_schedule_lines($group['schedule'] ?? null)) {
+        $slots = parse_group_schedule($group['schedule']);
+        $in_holidays = in_array('holidays', $active, true);
+        $holiday_slots = array_filter($slots, fn($s) => $s['holidays']);
+        return $in_holidays && $holiday_slots ? $holiday_slots : array_filter($slots, fn($s) => !$s['holidays']);
+    }
+    $slots = [];
+    foreach (group_schedules() as $entry) {
+        if (group_schedule_key($entry['name']) !== group_schedule_key($group['name'])) continue;
+        foreach ($entry['periods'] as $period) {
+            if (!in_array($period['key'], $active, true)) continue;
+            foreach ($period['slots'] as $slot) {
+                // Les créneaux sans heure fixée sont ignorés
+                if (!preg_match('/(\d+)h(\d+)\D+(\d+)h(\d+)/u', $slot['time'], $t)) continue;
+                $slots[] = ['day' => $slot['day'], 'start' => $t[1] * 60 + $t[2], 'end' => $t[3] * 60 + $t[4], 'place' => $slot['place']];
+            }
+        }
+    }
+    return $slots;
+}
+
+/** Créneau du groupe à ce moment, ou null. */
+function group_slot_at(array $group, DateTimeInterface $when): ?array {
+    static $cache = [];
+    $slots = $cache[$group['id'] . $when->format('Y-m-d')] ??= group_slots_on($group, $when);
     $day = strtolower($when->format('l'));
     $minute = (int)$when->format('G') * 60 + (int)$when->format('i');
     $best = null;
     $best_gap = SCHEDULE_TOLERANCE_MINUTES + 1;
-    foreach ($schedules[group_schedule_key($group_name)] ?? [] as $period) {
-        if (!in_array($period['key'], $active, true)) continue;
-        foreach ($period['slots'] as $slot) {
-            if ($slot['day'] !== $day || !preg_match('/(\d+)h(\d+)\D+(\d+)h(\d+)/u', $slot['time'], $t)) continue;
-            $gap = max($t[1] * 60 + $t[2] - $minute, $minute - ($t[3] * 60 + $t[4]), 0);
-            if ($gap < $best_gap) {
-                $best = $slot;
-                $best_gap = $gap;
-            }
+    foreach ($slots as $slot) {
+        $gap = max($slot['start'] - $minute, $minute - $slot['end'], 0);
+        if ($slot['day'] === $day && $gap < $best_gap) {
+            $best = $slot;
+            $best_gap = $gap;
         }
     }
     return $best;
@@ -66,25 +128,26 @@ function group_slot_at(string $group_name, DateTimeInterface $when): ?array {
  */
 function attendance_expected(array $members, DateTimeInterface $when, ?int $site_id = null): array {
     $site_names = array_column(site_all(), 'name', 'id');
-    $group_names = array_column(group_all(), 'name', 'id');
+    $groups = array_column(group_all(), null, 'id');
     $user_sites = get_db()->query('SELECT user_id, site_id FROM user_sites')->fetchAll(PDO::FETCH_GROUP | PDO::FETCH_COLUMN);
     $stmt = get_db()->prepare('SELECT user_id, id, session_date FROM attendances WHERE substr(session_date, 1, 10) = ? ORDER BY id');
     $stmt->execute([$when->format('Y-m-d')]);
     $recorded = $stmt->fetchAll(PDO::FETCH_GROUP | PDO::FETCH_ASSOC);
     $expected = [];
     foreach ($members as $m) {
-        $group = $group_names[$m['group_id'] ?? 0] ?? null;
+        $group = $groups[$m['group_id'] ?? 0] ?? null;
         if ($group === null || $m['status'] !== 'active') continue;
         $slot = group_slot_at($group, $when);
         if (!$slot) continue;
-        $is_place = fn($id) => name_key($site_names[$id] ?? '') === name_key($slot['place']);
+        // Lieu non précisé dans l'horaire : on ne filtre pas sur le site
+        $is_place = fn($id) => $slot['place'] === null || name_key($site_names[$id] ?? '') === name_key($slot['place']);
         if ($site_id && !$is_place($site_id)) continue;
         if (!empty($user_sites[$m['id']]) && !array_filter($user_sites[$m['id']], $is_place)) continue;
         $attendance_id = null;
         foreach ($recorded[$m['id']] ?? [] as $row) {
             if (group_slot_at($group, new DateTime($row['session_date'])) === $slot) $attendance_id = (int)$row['id'];
         }
-        $expected[$m['id']] = ['group' => $group, 'attendance_id' => $attendance_id];
+        $expected[$m['id']] = ['group' => $group['name'], 'attendance_id' => $attendance_id];
     }
     return $expected;
 }

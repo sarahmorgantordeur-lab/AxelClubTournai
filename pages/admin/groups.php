@@ -20,7 +20,7 @@ require __DIR__ . '/../../includes/header.php';
             <?php foreach ($groups as $g): $cnt = group_member_count($g['id']); ?>
             <tr>
                 <td><strong><?= e($g['name']) ?></strong><?php if ($g['description']): ?><br><small style="color:var(--text-light)"><?= e($g['description']) ?></small><?php endif; ?></td>
-                <td><?= e($g['schedule'] ?? '-') ?></td>
+                <td><?= nl2br(e($g['schedule'] ?? '-')) ?></td>
                 <td><?= $g['price_per_season'] ? number_format((float)$g['price_per_season'],2).' €' : '-' ?></td>
                 <td><span class="badge badge-info"><?= $cnt ?></span></td>
                 <td class="table-actions">

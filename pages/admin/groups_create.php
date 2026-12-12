@@ -26,7 +26,7 @@ require __DIR__ . '/../../includes/header.php';
         <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
         <div class="form-row">
             <div class="form-group"><label>Nom *</label><input type="text" name="name" required></div>
-            <div class="form-group"><label>Horaire</label><input type="text" name="schedule" placeholder="ex: Lundi 17h-18h30"></div>
+            <div class="form-group"><label for="schedule">Horaire (affiché sur la page Groupes du site)</label><textarea id="schedule" name="schedule" rows="4" placeholder="Un créneau par ligne, ex. :&#10;Mardi 18h00 – 19h00 (Tournai)&#10;Samedi 10h00 – 12h15 (Wasquehal)&#10;Vacances : mardi 19h00 – 20h00"></textarea></div>
         </div>
         <div class="form-row">
             <div class="form-group"><label>Prix par saison (€)</label><input type="number" name="price_per_season" step="0.01" min="0"></div>
