@@ -139,6 +139,7 @@ return [
     'legal.team.role.secretary' => 'Secretary',
     'legal.team.role.coach' => 'Coach',
     'legal.team.role.admin' => 'Administrator',
+    'legal.team.role.treasurer' => 'Treasurer',
     'legal.hosting.title' => 'Hosting',
     'legal.hosting.text' => 'OVH SAS — 2 rue Kellermann, 59100 Roubaix, France',
     'legal.ip.title' => 'Intellectual property',
