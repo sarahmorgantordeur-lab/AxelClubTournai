@@ -8,7 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         unset($_SESSION['fee_import']);
         if (!$parsed) { flash('Choisissez à nouveau le fichier.', 'error'); redirect('/admin/payments/import'); }
         $count = fee_import($parsed);
-        flash("Cotisations enregistrées pour $count patineur" . ($count > 1 ? 's' : '') . '.', 'success');
+        flash("Virements enregistrés pour $count patineur" . ($count > 1 ? 's' : '') . '.', 'success');
         redirect('/admin/payments');
     }
     unset($_SESSION['fee_import']);
@@ -40,7 +40,7 @@ require __DIR__ . '/../../includes/header.php';
             <div class="form-group"><label for="fee-csv">Tableau des cotisations (CSV)</label><input type="file" id="fee-csv" name="csv" accept=".csv,text/csv" required></div>
             <button type="submit" class="btn <?= $match ? 'btn-outline' : 'btn-primary' ?>">Vérifier le fichier</button>
         </form>
-        <p><small>Rien n’est enregistré avant votre confirmation. Les personnes absentes du site sont ignorées.</small></p>
+        <p><small>Seuls les virements sont repris : la cotisation est celle du groupe. Rien n’est enregistré avant votre confirmation. Les personnes absentes du site sont ignorées.</small></p>
     </div></section>
 
     <?php if ($match): ?>
@@ -49,14 +49,14 @@ require __DIR__ . '/../../includes/header.php';
         <div class="admin-section-body">
         <?php if ($match['ready']): ?>
         <div class="table-container"><table class="table">
-            <thead><tr><th>Patineur</th><th>Virements</th><th>Tarif du groupe</th><th>Cotisation</th><th>Reste</th></tr></thead>
+            <thead><tr><th>Patineur</th><th>Virements</th><th>Groupe</th><th>Cotisation</th><th>Reste</th></tr></thead>
             <tbody>
-            <?php foreach ($match['ready'] as $r): $due = $r['due'] ?? $r['group_price']; ?>
+            <?php foreach ($match['ready'] as $r): $due = $r['fee']; ?>
             <tr>
                 <td><strong><?= e($r['user']['last_name']) ?> <?= e($r['user']['first_name']) ?></strong><br><small><?= e($r['user']['email']) ?></small></td>
                 <td><?php foreach ($r['payments'] as $date => $amount): ?><?= e(format_date($date, 'm/Y')) ?> : <?= e(money($amount)) ?><br><?php endforeach; ?><?= $r['payments'] ? '' : '—' ?></td>
-                <td><?= e(money($r['group_price'])) ?></td>
-                <td><?= e(money($due)) ?><?php if ($r['own_amount'] !== null): ?><br><small>Montant particulier</small><?php endif; ?></td>
+                <td><?= e($r['group_name'] ?? '—') ?></td>
+                <td><?= e(money($due)) ?><?php if ($r['due'] !== null && $r['due'] !== $due): ?><br><small>Total dans le fichier : <?= e(money($r['due'])) ?></small><?php endif; ?></td>
                 <td><?= e(money($due === null ? null : round($due - array_sum($r['payments']), 2))) ?></td>
             </tr>
             <?php endforeach; ?>
@@ -64,7 +64,7 @@ require __DIR__ . '/../../includes/header.php';
         </table></div>
         <form method="POST" style="margin-top:var(--space-md);">
             <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
-            <button type="submit" name="confirm" value="1" class="btn btn-primary">Enregistrer ces cotisations</button>
+            <button type="submit" name="confirm" value="1" class="btn btn-primary">Enregistrer ces virements</button>
         </form>
         <?php else: ?><p>Aucune ligne ne correspond à un patineur du site.</p><?php endif; ?>
         </div>

@@ -92,12 +92,8 @@ function fee_match(array $parsed): array {
             if ($typed) $reason = 'A déjà des paiements saisis sur le site';
         }
         if ($reason !== null) { $skipped[] = $row + ['reason' => $reason]; continue; }
-        $price = $fee['group_price'] === null ? null : (float)$fee['group_price'];
-        $ready[] = $row + [
-            'user' => $found[0],
-            'group_price' => $price,
-            'own_amount' => $row['due'] !== null && $row['due'] !== $price ? $row['due'] : null,
-        ];
+        // La cotisation vient du groupe ; le total du fichier ne sert qu'à signaler un écart
+        $ready[] = $row + ['user' => $found[0], 'group_name' => $fee['group_name'], 'fee' => $fee['due']];
     }
     return ['ready' => $ready, 'skipped' => $skipped];
 }
@@ -115,7 +111,6 @@ function fee_import(array $parsed): int {
                 payment_record_create(['user_id' => $uid, 'amount' => $amount, 'payment_type' => 'Cotisation',
                     'payment_method' => 'Virement', 'payment_date' => $date, 'notes' => FEE_IMPORT_NOTE]);
             }
-            if ($row['due'] !== null) member_due_set($uid, $parsed['season'], $row['own_amount']);
         }
         $pdo->commit();
     } catch (Throwable $e) {

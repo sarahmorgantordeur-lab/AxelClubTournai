@@ -218,18 +218,19 @@ function member_due_set(int $user_id, int $season, ?float $amount): void {
         get_db()->prepare('DELETE FROM member_dues WHERE user_id=? AND season_year=?')->execute([$user_id, $season]);
         return;
     }
-    get_db()->prepare('INSERT INTO member_dues (user_id,season_year,amount) VALUES (?,?,?)
-        ON CONFLICT(user_id,season_year) DO UPDATE SET amount=excluded.amount')->execute([$user_id, $season, $amount]);
+    get_db()->prepare('INSERT INTO member_dues (user_id,season_year,amount,manual) VALUES (?,?,?,1)
+        ON CONFLICT(user_id,season_year) DO UPDATE SET amount=excluded.amount, manual=1')->execute([$user_id, $season, $amount]);
 }
 
 /**
- * Situation d'un membre pour une saison. `due` et `remaining` sont null si
+ * Situation d'un membre pour une saison. La cotisation est le tarif de son groupe,
+ * sauf montant particulier saisi sur sa fiche. `due` et `remaining` sont null si
  * ni son groupe ni sa fiche n'ont de montant.
  */
 function member_fee(int $user_id, int $season): array {
     $stmt = get_db()->prepare('SELECT g.name AS group_name, g.price_per_season AS group_price, d.amount AS own_amount
         FROM users u LEFT JOIN groups g ON g.id=u.group_id
-        LEFT JOIN member_dues d ON d.user_id=u.id AND d.season_year=? WHERE u.id=?');
+        LEFT JOIN member_dues d ON d.user_id=u.id AND d.season_year=? AND d.manual=1 WHERE u.id=?');
     $stmt->execute([$season, $user_id]);
     $fee = $stmt->fetch() ?: ['group_name' => null, 'group_price' => null, 'own_amount' => null];
 

@@ -1,16 +1,13 @@
 <?php
 login_required();
 $user = auth_user();
-$year = (int)date('Y');
-$payment = null;
 $children_data = [];
 $grp = user_group($user['id']);
 $sites = user_get_sites($user['id']);
 $attendances = user_attendances($user['id']);
-if (user_has_role($user, 'patineur')) $payment = season_payment_get($user['id'], $year);
 if (user_has_role($user, 'parent')) {
     foreach (user_get_children($user['id']) as $child) {
-        $children_data[] = ['child' => $child, 'payment' => season_payment_get($child['id'], $year)];
+        $children_data[] = ['child' => $child];
     }
 }
 $__title = 'Tableau de Bord - Axel Club';
@@ -56,13 +53,6 @@ require __DIR__ . '/../../includes/header.php';
             <h4>Statut</h4>
             <p class="stat-number" style="font-size:1.5rem;"><?= e(ucfirst($user['status'] ?? 'actif')) ?></p>
         </div>
-        <?php if ($payment): $bal = sp_balance($payment); ?>
-        <div class="stat-card <?= $bal<=0?'success':'' ?>" <?= $bal>0?'style="border-left-color:var(--danger);"':'' ?>>
-            <div class="stat-icon">💰</div>
-            <h4>Solde à payer</h4>
-            <p class="stat-number" style="font-size:1.5rem;<?= $bal>0?'color:var(--danger);':'' ?>"><?= number_format($bal,2) ?> €</p>
-        </div>
-        <?php endif; ?>
     </div>
 
     <div class="dashboard-grid">
@@ -115,7 +105,7 @@ require __DIR__ . '/../../includes/header.php';
     <div class="info-card" style="margin-top:var(--space-lg);">
         <div class="info-card-header"><h3>Mes enfants</h3></div>
         <div class="info-card-body">
-            <?php foreach ($children_data as $i => $item): $cp=$item['payment']; $cgrp=user_group($item['child']['id']); ?>
+            <?php foreach ($children_data as $i => $item): $cgrp=user_group($item['child']['id']); ?>
             <div style="<?= $i<count($children_data)-1?'border-bottom:1px solid var(--silver-light);padding-bottom:var(--space-md);margin-bottom:var(--space-md);':'' ?>">
                 <h4 style="color:var(--ice-deep);margin-bottom:var(--space-sm);"><?= e($item['child']['first_name']) ?> <?= e($item['child']['last_name']) ?>
                     <?php if ($cgrp): ?><span style="font-weight:400;font-size:.85rem;color:var(--text-light);"> — <?= e($cgrp['name']) ?></span><?php endif; ?>
@@ -123,10 +113,6 @@ require __DIR__ . '/../../includes/header.php';
                 <div class="member-info-grid">
                     <div class="info-item"><label>Taux de présence</label><span><?= user_attendance_rate($item['child']['id']) ?>%</span></div>
                     <div class="info-item"><label>Séances</label><span><?= count(user_attendances($item['child']['id'])) ?></span></div>
-                    <?php if ($cp): $cbal=sp_balance($cp); $ctp=sp_total_paid($cp); ?>
-                    <div class="info-item"><label>Solde à payer</label><span style="<?= $cbal>0?'color:var(--danger);font-weight:600;':'color:var(--success);font-weight:600;' ?>"><?= number_format($cbal,2) ?> €</span></div>
-                    <div class="info-item"><label>Statut paiements</label><span class="badge <?= sp_is_paid($cp)?'badge-success':($ctp>0?'badge-warning':'badge-danger') ?>"><?= sp_is_paid($cp)?'Tout payé':($ctp>0?'En cours':'Non payé') ?></span></div>
-                    <?php else: ?><div class="info-item"><label>Paiements</label><span style="color:var(--text-light);">Aucun enregistré</span></div><?php endif; ?>
                 </div>
             </div>
             <?php endforeach; ?>

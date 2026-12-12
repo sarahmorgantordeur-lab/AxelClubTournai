@@ -36,6 +36,8 @@ function get_db(): PDO {
             amount REAL NOT NULL,
             PRIMARY KEY (user_id, season_year)
         )');
+        // Seuls les montants saisis à la main comptent ; ceux venus du premier import sont ignorés
+        try { $pdo->exec('ALTER TABLE member_dues ADD COLUMN manual INTEGER NOT NULL DEFAULT 0'); } catch (PDOException $e) {}
     }
     return $pdo;
 }
