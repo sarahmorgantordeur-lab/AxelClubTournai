@@ -1,7 +1,7 @@
 <?php
 $__title = t('home.meta_title');
 $__meta_desc = t('home.meta_desc');
-$__extra_css = ['home.css'];
+$__extra_css = ['home.css?v=' . filemtime(__DIR__ . '/../static/css/home.css')];
 $__extra_head = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsClub","name":"Axel Club Tournai","description":"' . t('home.schema_desc') . '","url":"' . base_url() . '","email":"axelclubtournaifedere@gmail.com","foundingDate":"2010","sport":"Patinage artistique","address":{"@type":"PostalAddress","addressLocality":"Tournai","addressRegion":"Hainaut","addressCountry":"BE"}}</script>';
 require __DIR__ . '/../includes/header.php';
 ?>
@@ -10,7 +10,7 @@ require __DIR__ . '/../includes/header.php';
         <?php for($i=0;$i<12;$i++) echo '<span class="sparkle"></span>'; ?>
     </div>
     <div class="hero-content">
-        <div class="hero-icon animate-elegant"><img src="/static/images/logo.svg" alt="Axel Club"></div>
+        <div class="hero-icon animate-elegant"><img src="/static/images/logo.svg" alt="Axel Club" width="50" height="50"></div>
         <h1>
             <span><?= e(t('home.hero.line1')) ?></span>
             <span><?= e(t('home.hero.line2')) ?></span>
