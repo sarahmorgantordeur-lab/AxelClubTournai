@@ -42,6 +42,7 @@ $routes = [
     'admin/attendance/record' => 'pages/admin/attendance_record.php',
     'admin/payments'        => 'pages/admin/payments.php',
     'admin/payments/add'    => 'pages/admin/payments_add.php',
+    'admin/payments/import' => 'pages/admin/payments_import.php',
     'admin/registrations'   => 'pages/admin/registrations.php',
     'admin/reports'         => 'pages/admin/reports.php',
     'admin/send-email'      => 'pages/admin/send_email.php',

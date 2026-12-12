@@ -817,3 +817,31 @@ footer .footer-credit {
         grid-template-columns: 1fr;
     }
 }
+
+/* ===== Cotisations ===== */
+.fee-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--space-md);
+    margin: var(--space-md) 0;
+}
+.fee-summary > div {
+    padding: var(--space-md);
+    background: var(--ice-light);
+    border-radius: var(--radius-sm);
+    text-align: center;
+}
+.fee-summary span,
+.fee-summary small { display: block; font-size: .85rem; color: var(--text-medium); }
+.fee-summary strong { display: block; font-size: 1.5rem; color: var(--ice-deep); }
+.fee-summary .is-due strong { color: var(--danger); }
+.fee-summary .is-paid strong { color: var(--success); }
+.fee-payments { list-style: none; margin: var(--space-sm) 0 0; padding: 0; }
+.fee-payments li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: 10px 0;
+    border-bottom: 1px solid var(--silver-light);
+}
+.fee-payments strong { margin-left: auto; white-space: nowrap; }

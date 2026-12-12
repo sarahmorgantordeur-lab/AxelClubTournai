@@ -14,9 +14,10 @@ $stmt = get_db()->query("SELECT COUNT(*) FROM attendances");
 $total_att = (int)$stmt->fetchColumn();
 $att_rate = $total_att > 0 ? round($total_present / $total_att * 100, 1) : 0;
 
-$stmt = get_db()->prepare("SELECT SUM(CASE WHEN sp_balance.bal > 0 THEN 1 ELSE 0 END) as unpaid FROM (SELECT (COALESCE(licence_due,0)+COALESCE(saison_tournai_due,0)+COALESCE(wasquehal_p1_due,0)+COALESCE(wasquehal_p2_due,0)+COALESCE(competitions_due,0))-(COALESCE(licence_paid,0)+COALESCE(saison_tournai_paid,0)+COALESCE(wasquehal_p1_paid,0)+COALESCE(wasquehal_p2_paid,0)+COALESCE(competitions_paid,0)) as bal FROM season_payments WHERE season_year=?) sp_balance");
-$stmt->execute([$season_year]);
-$unpaid_count = (int)$stmt->fetchColumn();
+$unpaid_count = 0;
+foreach (users_by_role('patineur') as $skater) {
+    if ((member_fee((int)$skater['id'], fee_season())['remaining'] ?? 0) > 0) $unpaid_count++;
+}
 
 $__title = 'Rapports - Admin';
 $__extra_css = ['admin.css'];

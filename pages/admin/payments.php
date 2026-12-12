@@ -14,8 +14,9 @@ require __DIR__ . '/../../includes/header.php';
 <div class="container admin-container">
     <div class="page-header">
         <h2>Gestion des Paiements</h2>
-        <div style="display:flex;gap:.5rem;align-items:center;">
+        <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;">
             <span class="badge badge-success" style="font-size:1rem;padding:.5rem 1rem;">Total encaissé : <?= number_format($total_rev,2) ?> €</span>
+            <a href="/admin/payments/import" class="btn btn-outline">Importer les cotisations</a>
             <a href="/admin/payments/add" class="btn btn-primary">+ Ajouter</a>
         </div>
     </div>
@@ -26,7 +27,7 @@ require __DIR__ . '/../../includes/header.php';
             <tbody>
             <?php foreach ($records as $r): ?>
             <tr>
-                <td><?= format_date($r['payment_date'], 'd/m/Y') ?></td>
+                <td><?= e(payment_date_label($r)) ?></td>
                 <td><a href="/admin/users/<?= $r['user_id'] ?>/payments"><?= e($r['first_name']) ?> <?= e($r['last_name']) ?></a></td>
                 <td><?= e($r['payment_type'] ?? '-') ?></td>
                 <td><?= e($r['payment_method'] ?? '-') ?></td>

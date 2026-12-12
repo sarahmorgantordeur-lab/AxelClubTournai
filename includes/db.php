@@ -29,6 +29,13 @@ function get_db(): PDO {
             seed_sites($pdo);
         }
         try { $pdo->exec("ALTER TABLE users ADD COLUMN address TEXT"); } catch (PDOException $e) {}
+        // Cotisation propre à un membre, quand elle diffère du tarif de son groupe
+        $pdo->exec('CREATE TABLE IF NOT EXISTS member_dues (
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            season_year INTEGER NOT NULL,
+            amount REAL NOT NULL,
+            PRIMARY KEY (user_id, season_year)
+        )');
     }
     return $pdo;
 }

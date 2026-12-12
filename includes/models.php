@@ -202,40 +202,61 @@ function total_revenue(): float {
     return (float)(get_db()->query("SELECT COALESCE(SUM(amount),0) FROM payment_records WHERE status='paid'")->fetchColumn());
 }
 
-// ---- Season Payments ----
+// ---- Cotisations ----
 
-function season_payment_get(int $user_id, int $year): array {
-    $stmt = get_db()->prepare("SELECT * FROM season_payments WHERE user_id=? AND season_year=?");
-    $stmt->execute([$user_id, $year]);
-    $row = $stmt->fetch();
-    if (!$row) {
-        get_db()->prepare("INSERT INTO season_payments (user_id,season_year) VALUES (?,?)")->execute([$user_id, $year]);
-        return season_payment_get($user_id, $year);
+// Notes des paiements repris du tableau : seul leur mois est connu, pas leur jour.
+const FEE_IMPORT_NOTE = 'Repris du tableau des cotisations';
+
+// Les paiements de juillet et août comptent pour la saison qui commence en septembre.
+function fee_season(?string $date = null): int {
+    $time = $date === null ? time() : strtotime($date);
+    return (int)date('Y', $time) - ((int)date('n', $time) < 7 ? 1 : 0);
+}
+
+function member_due_set(int $user_id, int $season, ?float $amount): void {
+    if ($amount === null) {
+        get_db()->prepare('DELETE FROM member_dues WHERE user_id=? AND season_year=?')->execute([$user_id, $season]);
+        return;
     }
-    return $row;
+    get_db()->prepare('INSERT INTO member_dues (user_id,season_year,amount) VALUES (?,?,?)
+        ON CONFLICT(user_id,season_year) DO UPDATE SET amount=excluded.amount')->execute([$user_id, $season, $amount]);
 }
 
-function season_payment_update(int $user_id, int $year, array $data): void {
-    $sp = season_payment_get($user_id, $year);
-    get_db()->prepare("UPDATE season_payments SET licence_due=?,saison_tournai_due=?,wasquehal_p1_due=?,wasquehal_p2_due=?,competitions_due=?,licence_paid=?,saison_tournai_paid=?,wasquehal_p1_paid=?,wasquehal_p2_paid=?,competitions_paid=?,notes=?,updated_at=datetime('now') WHERE id=?")
-        ->execute([
-            (float)($data['licence_due'] ?? 0), (float)($data['saison_tournai_due'] ?? 0),
-            (float)($data['wasquehal_p1_due'] ?? 0), (float)($data['wasquehal_p2_due'] ?? 0),
-            (float)($data['competitions_due'] ?? 0), (float)($data['licence_paid'] ?? 0),
-            (float)($data['saison_tournai_paid'] ?? 0), (float)($data['wasquehal_p1_paid'] ?? 0),
-            (float)($data['wasquehal_p2_paid'] ?? 0), (float)($data['competitions_paid'] ?? 0),
-            $data['notes'] ?? null, $sp['id']
-        ]);
+/**
+ * Situation d'un membre pour une saison. `due` et `remaining` sont null si
+ * ni son groupe ni sa fiche n'ont de montant.
+ */
+function member_fee(int $user_id, int $season): array {
+    $stmt = get_db()->prepare('SELECT g.name AS group_name, g.price_per_season AS group_price, d.amount AS own_amount
+        FROM users u LEFT JOIN groups g ON g.id=u.group_id
+        LEFT JOIN member_dues d ON d.user_id=u.id AND d.season_year=? WHERE u.id=?');
+    $stmt->execute([$season, $user_id]);
+    $fee = $stmt->fetch() ?: ['group_name' => null, 'group_price' => null, 'own_amount' => null];
+
+    $stmt = get_db()->prepare('SELECT * FROM payment_records WHERE user_id=? AND payment_date>=? AND payment_date<? ORDER BY payment_date DESC, id DESC');
+    $stmt->execute([$user_id, "$season-07-01", ($season + 1) . '-07-01']);
+    $fee['payments'] = $stmt->fetchAll();
+
+    $paid = array_filter($fee['payments'], fn($p) => $p['status'] === 'paid');
+    $fee['season'] = $season;
+    $fee['paid'] = round(array_sum(array_column($paid, 'amount')), 2);
+    $due = $fee['own_amount'] ?? $fee['group_price'];
+    $fee['due'] = $due === null ? null : (float)$due;
+    $fee['remaining'] = $due === null ? null : round($due - $fee['paid'], 2);
+    return $fee;
 }
 
-function sp_total_due(array $sp): float {
-    return ($sp['licence_due']??0)+($sp['saison_tournai_due']??0)+($sp['wasquehal_p1_due']??0)+($sp['wasquehal_p2_due']??0)+($sp['competitions_due']??0);
+function money(?float $amount): string {
+    return $amount === null ? '—' : number_format($amount, 2, ',', "\u{a0}") . "\u{a0}€";
 }
-function sp_total_paid(array $sp): float {
-    return ($sp['licence_paid']??0)+($sp['saison_tournai_paid']??0)+($sp['wasquehal_p1_paid']??0)+($sp['wasquehal_p2_paid']??0)+($sp['competitions_paid']??0);
+
+function payment_date_label(array $payment): string {
+    return format_date($payment['payment_date'], $payment['notes'] === FEE_IMPORT_NOTE ? 'm/Y' : 'd/m/Y');
 }
-function sp_balance(array $sp): float { return sp_total_due($sp) - sp_total_paid($sp); }
-function sp_is_paid(array $sp): bool { return sp_balance($sp) <= 0; }
+
+function payment_record_delete(int $id, int $user_id): void {
+    get_db()->prepare('DELETE FROM payment_records WHERE id=? AND user_id=?')->execute([$id, $user_id]);
+}
 
 // ---- Helpers ----
 
