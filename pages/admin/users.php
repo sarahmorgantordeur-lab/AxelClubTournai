@@ -29,6 +29,21 @@ $stmt = get_db()->prepare("SELECT * FROM users $where ORDER BY name_key(last_nam
 $stmt->execute($params);
 $users = $stmt->fetchAll();
 $users = array_map('decode_user', $users);
+$role_tabs = [
+    ''         => ['Tous', 'membre', 'membres'],
+    'patineur' => ['Patineurs', 'patineur', 'patineurs'],
+    'parent'   => ['Parents', 'parent', 'parents'],
+    'admin'    => ['Admins', 'admin', 'admins'],
+];
+// Effectif complet de chaque onglet, indépendant de la recherche
+$role_counts = ['' => (int)get_db()->query('SELECT COUNT(*) FROM users')->fetchColumn()];
+$stmt = get_db()->prepare('SELECT COUNT(*) FROM users WHERE roles LIKE ?');
+foreach (['patineur', 'parent', 'admin'] as $role) {
+    $stmt->execute(['%"' . $role . '"%']);
+    $role_counts[$role] = (int)$stmt->fetchColumn();
+}
+$role_total = $role_counts[$role_filter];
+$role_total_label = $role_total . ' ' . $role_tabs[$role_filter][$role_total > 1 ? 2 : 1];
 $__title = 'Gestion des Membres - Axel Club';
 $__extra_css = ['admin.css'];
 $__body_class = 'admin-layout';
@@ -41,18 +56,27 @@ require __DIR__ . '/../../includes/header.php';
         <a href="/admin/users?export=xlsx" class="btn btn-outline">Exporter tous les e-mails (Excel)</a>
         <a href="/admin/users/create" class="btn btn-primary">+ Ajouter</a>
     </div>
-    <form method="get" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem">
+    <form method="get" class="member-search" role="search">
         <input type="hidden" name="role" value="<?= e($role_filter) ?>">
-        <input type="search" name="q" value="<?= e($q) ?>" aria-label="Nom ou prénom" placeholder="Nom ou prénom">
-        <button class="btn btn-primary">Rechercher</button>
-        <a href="/admin/users" class="btn btn-outline">Réinitialiser</a>
+        <svg class="member-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" name="q" value="<?= e($q) ?>" aria-label="Rechercher un membre par nom ou prénom" placeholder="Nom ou prénom…" autocomplete="off">
+        <?php if ($q !== ''): ?>
+        <a href="?role=<?= e($role_filter) ?>" class="member-search-clear" aria-label="Effacer la recherche" title="Effacer la recherche">&times;</a>
+        <?php endif; ?>
+        <button type="submit" class="btn btn-primary btn-sm">Rechercher</button>
     </form>
-    <div style="margin-bottom:var(--space-md);display:flex;gap:.5rem;flex-wrap:wrap;">
-        <a href="?role=&amp;q=<?= urlencode($q) ?>" class="btn btn-sm <?= !$role_filter?'btn-primary':'btn-outline' ?>">Tous</a>
-        <a href="?role=patineur&amp;q=<?= urlencode($q) ?>" class="btn btn-sm <?= $role_filter==='patineur'?'btn-primary':'btn-outline' ?>">Patineurs</a>
-        <a href="?role=parent&amp;q=<?= urlencode($q) ?>" class="btn btn-sm <?= $role_filter==='parent'?'btn-primary':'btn-outline' ?>">Parents</a>
-        <a href="?role=admin&amp;q=<?= urlencode($q) ?>" class="btn btn-sm <?= $role_filter==='admin'?'btn-primary':'btn-outline' ?>">Admins</a>
-    </div>
+    <nav class="member-tabs" aria-label="Filtrer par rôle">
+        <?php foreach ($role_tabs as $role => [$label]): ?>
+        <a href="?role=<?= e($role) ?>&amp;q=<?= urlencode($q) ?>" class="btn btn-sm <?= $role_filter===$role?'btn-primary':'btn-outline' ?>"<?= $role_filter===$role?' aria-current="page"':'' ?>><?= e($label) ?> <span class="member-tab-count"><?= $role_counts[$role] ?></span></a>
+        <?php endforeach; ?>
+    </nav>
+    <p class="member-count">
+        <?php if ($q !== ''): ?>
+        <strong><?= $total ?> résultat<?= $total > 1 ? 's' : '' ?></strong> pour « <?= e($q) ?> » sur <?= e($role_total_label) ?>
+        <?php else: ?>
+        <strong><?= e($role_total_label) ?></strong> au total
+        <?php endif; ?>
+    </p>
     <section class="admin-section"><div class="admin-section-body">
         <?php if ($users): ?>
         <div class="table-container"><table class="table">
