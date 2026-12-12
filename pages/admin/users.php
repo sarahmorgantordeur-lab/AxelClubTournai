@@ -45,6 +45,7 @@ foreach (['patineur', 'parent', 'admin'] as $role) {
 }
 $role_total = $role_counts[$role_filter];
 $role_total_label = $role_total . ' ' . $role_tabs[$role_filter][$role_total > 1 ? 2 : 1];
+$show_fees = $role_filter === '' || $role_filter === 'patineur';
 $__title = 'Gestion des Membres - Axel Club';
 $__extra_css = ['admin.css'];
 $__body_class = 'admin-layout';
@@ -92,7 +93,7 @@ require __DIR__ . '/../../includes/header.php';
     <section class="admin-section"><div class="admin-section-body">
         <?php if ($users): ?>
         <div class="table-container"><table class="table">
-            <thead><tr><th>Nom</th><th>Email</th><th>Rôles</th><th>Groupe</th><th>Statut</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Nom</th><th>Email</th><th>Rôles</th><th>Groupe</th><?php if ($show_fees): ?><th>Payé</th><th>Reste à payer</th><?php endif; ?><th>Statut</th><th>Actions</th></tr></thead>
             <tbody>
             <?php foreach ($users as $u): $ug=user_group($u['id']); ?>
             <tr>
@@ -100,6 +101,10 @@ require __DIR__ . '/../../includes/header.php';
                 <td><?= e($u['email']) ?></td>
                 <td><?php foreach($u['roles'] as $r): ?><span class="badge badge-info" style="margin-right:2px;"><?= e($r) ?></span><?php endforeach; ?></td>
                 <td><?= e($ug ? $ug['name'] : '-') ?></td>
+                <?php if ($show_fees): $fee = user_has_role($u, 'patineur') ? member_fee((int)$u['id'], fee_season()) : null; $left = $fee['remaining'] ?? null; ?>
+                <td class="fee-cell"><?= e($fee ? money($fee['paid']) : '-') ?></td>
+                <td class="fee-cell <?= $left === null ? '' : ($left > 0 ? 'is-due' : 'is-paid') ?>"><?= e(!$fee ? '-' : ($left === null ? 'À définir' : money(max(0, $left)))) ?></td>
+                <?php endif; ?>
                 <td><span class="badge <?= $u['status']==='active'?'badge-success':'badge-warning' ?>"><?= e($u['status']) ?></span></td>
                 <td class="table-actions">
                     <a href="/admin/users/<?= $u['id'] ?>/edit" class="btn btn-secondary btn-sm">Modifier</a>

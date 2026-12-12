@@ -845,3 +845,6 @@ footer .footer-credit {
     border-bottom: 1px solid var(--silver-light);
 }
 .fee-payments strong { margin-left: auto; white-space: nowrap; }
+.fee-cell { white-space: nowrap; }
+.fee-cell.is-due { color: var(--danger); font-weight: 600; }
+.fee-cell.is-paid { color: var(--success); font-weight: 600; }
