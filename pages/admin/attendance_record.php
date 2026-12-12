@@ -44,16 +44,16 @@ require __DIR__ . '/../../includes/header.php';
         </div>
         <div class="form-group"><label>Notes globales</label><input type="text" name="notes" placeholder="Remarques éventuelles..."></div>
         <?php if ($members): ?>
-        <div class="table-container" style="margin-top:var(--space-md);"><table class="table">
-            <thead><tr><th>Membre</th><th>Groupe</th><th>Présent</th><th>Absent</th><th>Excuse</th></tr></thead>
+        <div class="table-container" style="margin-top:var(--space-md);"><table class="table attendance-table">
+            <thead><tr><th>Membre</th><th>Groupe</th><th>Présent</th><th>Absent</th><th>Excusé</th></tr></thead>
             <tbody>
             <?php foreach ($members as $m): $mg = user_group($m['id']); ?>
             <tr>
                 <td><strong><?= e($m['first_name']) ?> <?= e($m['last_name']) ?></strong></td>
                 <td><?= e($mg ? $mg['name'] : '-') ?></td>
-                <td><input type="radio" name="status[<?= $m['id'] ?>]" value="present" checked></td>
-                <td><input type="radio" name="status[<?= $m['id'] ?>]" value="absent"></td>
-                <td><input type="radio" name="status[<?= $m['id'] ?>]" value="excused"></td>
+                <?php foreach (['present' => 'Présent', 'absent' => 'Absent', 'excused' => 'Excusé'] as $status => $status_label): ?>
+                <td><label class="attendance-choice attendance-choice-<?= $status ?>"><input type="radio" name="status[<?= $m['id'] ?>]" value="<?= $status ?>" aria-label="<?= $status_label ?>"<?= $status==='present'?' checked':'' ?>><span><?= $status_label ?></span></label></td>
+                <?php endforeach; ?>
             </tr>
             <?php endforeach; ?>
             </tbody>
