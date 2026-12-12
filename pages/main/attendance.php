@@ -19,15 +19,15 @@ require __DIR__ . '/../../includes/header.php';
         <div class="info-card-body">
             <?php if ($attendances): ?>
             <div class="table-container">
-                <table class="table">
+                <table class="table attendance-history">
                     <thead><tr><th>Date</th><th>Statut</th><th>Site</th><th>Notes</th></tr></thead>
                     <tbody>
                     <?php foreach ($attendances as $a): ?>
                     <tr>
-                        <td><?= format_date($a['session_date'], 'd/m/Y H:i') ?></td>
-                        <td><span class="badge <?= $a['status']==='present'?'badge-success':($a['status']==='absent'?'badge-danger':'badge-warning') ?>"><?= e(ucfirst($a['status'])) ?></span></td>
-                        <td><?= e($a['site_name'] ?? '-') ?></td>
-                        <td><?= e($a['notes'] ?? '-') ?></td>
+                        <td class="att-date"><?= format_date($a['session_date'], 'd/m/Y H:i') ?></td>
+                        <td class="att-status"><span class="badge <?= $a['status']==='present'?'badge-success':($a['status']==='absent'?'badge-danger':'badge-warning') ?>"><?= e(ucfirst($a['status'])) ?></span></td>
+                        <td class="att-site"><?= e($a['site_name'] ?? '-') ?></td>
+                        <td class="att-notes<?= ($a['notes'] ?? '') === '' ? ' att-empty' : '' ?>"><?= e($a['notes'] ?? '-') ?></td>
                     </tr>
                     <?php endforeach; ?>
                     </tbody>

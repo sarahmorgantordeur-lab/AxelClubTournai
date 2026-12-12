@@ -717,6 +717,27 @@
 
 /* Saisie des présences : colonnes de boutons radio sur ordinateur,
    une carte par patineur avec trois gros boutons sur téléphone */
+.attendance-hint {
+    margin-top: var(--space-sm);
+    padding: 12px 16px;
+    border-left: 4px solid var(--ice-dark);
+    border-radius: var(--radius-sm);
+    background: var(--ice-light);
+    color: var(--text-dark);
+    font-size: 0.9rem;
+}
+
+.attendance-expected:not([hidden]) {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 8px;
+    border-radius: var(--radius-full);
+    background: var(--ice-light);
+    color: var(--ice-deep);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
 .attendance-choice {
     cursor: pointer;
 }
@@ -726,6 +747,108 @@
 }
 
 @media (max-width: 768px) {
+    .attendance-section .admin-section-body {
+        padding: 0;
+    }
+
+    .attendance-section .form-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Sur iPhone, le champ date garde sinon sa largeur native et déborde */
+    .attendance-section .form-group,
+    .attendance-section .form-group input,
+    .attendance-section .form-group select {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .attendance-section input[type="datetime-local"] {
+        -webkit-appearance: none;
+        appearance: none;
+        min-height: 48px;
+    }
+
+    .attendance-section input::-webkit-date-and-time-value {
+        text-align: left;
+    }
+
+    /* Historique : une carte par présence au lieu d'un tableau à faire défiler */
+    .attendance-history.table {
+        display: block;
+        min-width: 0;
+        background: transparent;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: visible;
+    }
+
+    .attendance-history thead {
+        display: none;
+    }
+
+    .attendance-history tbody {
+        display: grid;
+        gap: 10px;
+    }
+
+    .attendance-history.table tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 4px 12px;
+        align-items: center;
+        padding: 12px 14px;
+        background: white;
+        border: 1px solid var(--ice-medium);
+        border-radius: var(--radius-md);
+    }
+
+    .attendance-history.table td {
+        padding: 0;
+        border: none;
+        overflow-wrap: anywhere;
+    }
+
+    .attendance-history .att-name {
+        order: 1;
+    }
+
+    .attendance-history.table .att-name {
+        font-size: 1rem;
+    }
+
+    .attendance-history .att-status {
+        order: 2;
+        justify-self: end;
+    }
+
+    .attendance-history .att-date {
+        order: 3;
+    }
+
+    /* Page « Mes présences » : pas de nom, la date prend la première place */
+    .attendance-history .att-date:has(+ .att-status) {
+        order: 1;
+    }
+
+    .attendance-history .att-site {
+        order: 4;
+        justify-self: end;
+    }
+
+    .attendance-history .att-date + .att-status + .att-site {
+        justify-self: start;
+    }
+
+    .attendance-history .att-notes {
+        order: 5;
+        grid-column: 1 / -1;
+    }
+
+    .attendance-history .att-empty {
+        display: none;
+    }
+
     .attendance-table.table {
         display: block;
         min-width: 0;
@@ -748,7 +871,7 @@
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px;
-        padding: 14px;
+        padding: 12px;
         background: white;
         border: 1px solid var(--ice-medium);
         border-radius: var(--radius-md);
@@ -792,12 +915,17 @@
         border-radius: var(--radius-sm);
         background: white;
         color: var(--text-medium);
-        font-size: clamp(0.75rem, 3.6vw, 0.9rem);
+        font-size: clamp(0.72rem, 3.5vw, 0.9rem);
         font-weight: 600;
     }
 
     .attendance-choice input:checked + span {
         color: white;
+    }
+
+    .attendance-choice-neutral input:checked + span {
+        background: var(--text-medium);
+        border-color: var(--text-medium);
     }
 
     .attendance-choice-present input:checked + span {
@@ -808,11 +936,6 @@
     .attendance-choice-absent input:checked + span {
         background: #b84a4a;
         border-color: #b84a4a;
-    }
-
-    .attendance-choice-excused input:checked + span {
-        background: #946200;
-        border-color: #946200;
     }
 
     .attendance-choice input:focus-visible + span {

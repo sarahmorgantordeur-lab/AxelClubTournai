@@ -1,17 +1,14 @@
 <?php
 // Source : doc_reu_26_09_26.pdf, tableaux des pages 5 à 7.
-$timetable = json_decode(file_get_contents(__DIR__ . '/group_schedules.json'), true, 512, JSON_THROW_ON_ERROR);
+require_once __DIR__ . '/attendance_schedule.php';
+$timetable = group_schedules();
 // Rattacher les informations administrées aux noms du document.
-$normalizeGroup = static function (string $name): string {
-    $name = strtr(mb_strtolower(trim($name)), ['é' => 'e', 'è' => 'e']);
-    return ['cigognes' => 'cigogne', 'fentes' => 'fente', 'adultes arabesque' => 'arabesque'][$name] ?? $name;
-};
 $storedGroups = [];
 foreach ($groups as $storedGroup) {
-    $storedGroups[$normalizeGroup($storedGroup['name'])] = $storedGroup;
+    $storedGroups[group_schedule_key($storedGroup['name'])] = $storedGroup;
 }
 foreach ($timetable as &$entry) {
-    $key = $normalizeGroup($entry['name']);
+    $key = group_schedule_key($entry['name']);
     $entry['stored'] = $storedGroups[$key] ?? null;
     unset($storedGroups[$key]);
 }

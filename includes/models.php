@@ -174,6 +174,10 @@ function attendance_create(array $data): void {
         ->execute([$data['user_id'], $data['session_date'], $data['status'] ?? 'present', $data['notes'] ?? null, $data['site_id'] ?? null, $data['recorded_by_id'] ?? null]);
 }
 
+function attendance_update_status(int $id, string $status, ?string $notes = null): void {
+    get_db()->prepare("UPDATE attendances SET status=?, notes=COALESCE(?, notes) WHERE id=?")->execute([$status, $notes, $id]);
+}
+
 // ---- Sites ----
 
 function site_all(): array {
