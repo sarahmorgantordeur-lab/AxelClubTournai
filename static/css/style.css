@@ -861,3 +861,6 @@ footer .footer-credit {
 .child-line { white-space: nowrap; line-height: 1.6; }
 .parent-of { display: flex; align-items: baseline; gap: .4rem; }
 .parent-of small { white-space: nowrap; }
+/* « Supprimer » reste au bord droit, même sans bouton « Paiements » */
+.member-actions form { margin-left: auto; }
+@media (min-width: 768px) { .member-actions { flex-wrap: nowrap; } }

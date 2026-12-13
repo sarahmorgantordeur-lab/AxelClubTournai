@@ -119,14 +119,14 @@ require __DIR__ . '/../../includes/header.php';
                 <td class="fee-cell <?= $left === null ? '' : ($left > 0 ? 'is-due' : 'is-paid') ?>"><?= e(!$fee ? '-' : ($left === null ? 'À définir' : money(max(0, $left)))) ?></td>
                 <?php endif; ?>
                 <td><span class="badge <?= $u['status']==='active'?'badge-success':'badge-warning' ?>"><?= e($u['status']) ?></span></td>
-                <td class="table-actions">
+                <td><div class="table-actions member-actions">
                     <a href="/admin/users/<?= $u['id'] ?>/edit" class="btn btn-secondary btn-sm">Modifier</a>
                     <?php if ($is_skater || !$is_parent): ?><a href="/admin/users/<?= $u['id'] ?>/payments" class="btn btn-outline btn-sm">Paiements</a><?php endif; ?>
-                    <form method="POST" action="/admin/users/<?= $u['id'] ?>/delete" style="display:inline;" onsubmit="return confirm('Supprimer <?= e($u['first_name']) ?> ?');">
+                    <form method="POST" action="/admin/users/<?= $u['id'] ?>/delete" onsubmit="return confirm('Supprimer <?= e($u['first_name']) ?> ?');">
                         <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
                         <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
                     </form>
-                </td>
+                </div></td>
             </tr>
             <?php endforeach; ?>
             </tbody>
