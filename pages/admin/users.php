@@ -93,21 +93,31 @@ require __DIR__ . '/../../includes/header.php';
     <section class="admin-section"><div class="admin-section-body">
         <?php if ($users): ?>
         <div class="table-container"><table class="table">
-            <thead><tr><th>Nom</th><th>Rôles</th><th>Groupe</th><?php if ($show_fees): ?><th>Payé</th><th>Reste à payer</th><?php endif; ?><th>Statut</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Nom</th><th>Rôles</th><th>Groupe</th><?php if ($show_fees): ?><th>Payé</th><th>Reste à payer</th><?php elseif ($role_filter === 'parent'): ?><th>Parent de</th><?php endif; ?><th>Statut</th><th>Actions</th></tr></thead>
             <tbody>
-            <?php foreach ($users as $u): $ug=user_group($u['id']); ?>
+            <?php foreach ($users as $u): $ug=user_group($u['id']);
+                $is_skater = user_has_role($u, 'patineur');
+                $is_parent = user_has_role($u, 'parent');
+                $children = $is_parent ? implode(', ', array_map(
+                    fn($c) => '<a href="/admin/users/' . (int)$c['id'] . '/edit">' . e($c['first_name'] . ' ' . $c['last_name']) . '</a>',
+                    user_get_children($u['id'])
+                )) ?: 'Aucun patineur lié' : ''; ?>
             <tr>
                 <td><strong><?= e($u['first_name']) ?> <?= e($u['last_name']) ?></strong></td>
                 <td><?php foreach($u['roles'] as $r): ?><span class="badge badge-info" style="margin-right:2px;"><?= e($r) ?></span><?php endforeach; ?></td>
                 <td><?= e($ug ? $ug['name'] : '-') ?></td>
-                <?php if ($show_fees): $fee = user_has_role($u, 'patineur') ? member_fee((int)$u['id'], fee_season()) : null; $left = $fee['remaining'] ?? null; ?>
+                <?php if ($role_filter === 'parent'): ?>
+                <td><?= $children ?></td>
+                <?php elseif ($show_fees && $is_parent && !$is_skater): ?>
+                <td colspan="2"><small>Parent de :</small> <?= $children ?></td>
+                <?php elseif ($show_fees): $fee = $is_skater ? member_fee((int)$u['id'], fee_season()) : null; $left = $fee['remaining'] ?? null; ?>
                 <td class="fee-cell"><?= e($fee ? money($fee['paid']) : '-') ?></td>
                 <td class="fee-cell <?= $left === null ? '' : ($left > 0 ? 'is-due' : 'is-paid') ?>"><?= e(!$fee ? '-' : ($left === null ? 'À définir' : money(max(0, $left)))) ?></td>
                 <?php endif; ?>
                 <td><span class="badge <?= $u['status']==='active'?'badge-success':'badge-warning' ?>"><?= e($u['status']) ?></span></td>
                 <td class="table-actions">
                     <a href="/admin/users/<?= $u['id'] ?>/edit" class="btn btn-secondary btn-sm">Modifier</a>
-                    <a href="/admin/users/<?= $u['id'] ?>/payments" class="btn btn-outline btn-sm">Paiements</a>
+                    <?php if ($is_skater || !$is_parent): ?><a href="/admin/users/<?= $u['id'] ?>/payments" class="btn btn-outline btn-sm">Paiements</a><?php endif; ?>
                     <form method="POST" action="/admin/users/<?= $u['id'] ?>/delete" style="display:inline;" onsubmit="return confirm('Supprimer <?= e($u['first_name']) ?> ?');">
                         <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
                         <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
