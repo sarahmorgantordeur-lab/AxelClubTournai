@@ -98,18 +98,22 @@ require __DIR__ . '/../../includes/header.php';
             <?php foreach ($users as $u): $ug=user_group($u['id']);
                 $is_skater = user_has_role($u, 'patineur');
                 $is_parent = user_has_role($u, 'parent');
-                $children = $is_parent ? implode(', ', array_map(
-                    fn($c) => '<a href="/admin/users/' . (int)$c['id'] . '/edit">' . e($c['first_name'] . ' ' . $c['last_name']) . '</a>',
-                    user_get_children($u['id'])
-                )) ?: 'Aucun patineur lié' : ''; ?>
+                // Une ligne par enfant, son groupe en regard dans la colonne Groupe
+                $children = $child_groups = '';
+                foreach ($is_parent ? user_get_children($u['id']) : [] as $c) {
+                    $children .= '<div class="child-line"><a href="/admin/users/' . (int)$c['id'] . '/edit">' . e($c['first_name'] . ' ' . $c['last_name']) . '</a></div>';
+                    $child_groups .= '<div class="child-line">' . e(user_group($c['id'])['name'] ?? '-') . '</div>';
+                }
+                $show_children = $is_parent && ($role_filter === 'parent' || !$is_skater);
+                $children = $children ?: 'Aucun patineur lié'; ?>
             <tr>
                 <td><strong><?= e($u['first_name']) ?> <?= e($u['last_name']) ?></strong></td>
                 <td><?php foreach($u['roles'] as $r): ?><span class="badge badge-info" style="margin-right:2px;"><?= e($r) ?></span><?php endforeach; ?></td>
-                <td><?= e($ug ? $ug['name'] : '-') ?></td>
+                <td><?= $show_children ? ($child_groups ?: '-') : e($ug ? $ug['name'] : '-') ?></td>
                 <?php if ($role_filter === 'parent'): ?>
                 <td><?= $children ?></td>
-                <?php elseif ($show_fees && $is_parent && !$is_skater): ?>
-                <td colspan="2"><small>Parent de :</small> <?= $children ?></td>
+                <?php elseif ($show_fees && $show_children): ?>
+                <td colspan="2"><div class="parent-of"><small>Parent de :</small><div><?= $children ?></div></div></td>
                 <?php elseif ($show_fees): $fee = $is_skater ? member_fee((int)$u['id'], fee_season()) : null; $left = $fee['remaining'] ?? null; ?>
                 <td class="fee-cell"><?= e($fee ? money($fee['paid']) : '-') ?></td>
                 <td class="fee-cell <?= $left === null ? '' : ($left > 0 ? 'is-due' : 'is-paid') ?>"><?= e(!$fee ? '-' : ($left === null ? 'À définir' : money(max(0, $left)))) ?></td>

@@ -858,3 +858,6 @@ footer .footer-credit {
     background: var(--crystal-white);
     font-size: 1rem;
 }
+.child-line { white-space: nowrap; line-height: 1.6; }
+.parent-of { display: flex; align-items: baseline; gap: .4rem; }
+.parent-of small { white-space: nowrap; }
