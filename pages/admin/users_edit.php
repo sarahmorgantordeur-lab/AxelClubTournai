@@ -6,8 +6,14 @@ $groups = group_all(); $sites = site_all(); $patineurs = users_by_role('patineur
 $user_sites = array_column(user_get_sites($uid), 'id');
 $user_children = array_column(user_get_children($uid), 'id');
 $patineurs = array_filter($patineurs, fn($p) => (int)$p['id'] !== $uid);
+$fee = member_fee($uid, fee_season());
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
+    $own_amount = trim((string)($_POST['own_amount'] ?? ''));
+    if ($own_amount !== '' && (!is_numeric($own_amount) || $own_amount < 0)) {
+        flash('Cotisation particulière invalide.', 'error');
+        redirect("/admin/users/$uid/edit");
+    }
     $roles = $_POST['roles'] ?? ['patineur'];
     if (!is_array($roles)) $roles = [$roles];
     $lic = trim($_POST['license_number'] ?? '') ?: null;
@@ -21,6 +27,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ]);
     user_set_sites($uid, $_POST['site_ids'] ?? []);
     user_set_children($uid, in_array('parent',$roles) ? ($_POST['children'] ?? []) : []);
+    if (in_array('patineur', $roles) && isset($_POST['own_amount'])) {
+        $season = (int)($_POST['fee_season'] ?? 0) ?: $fee['season'];
+        member_due_set($uid, $season, $own_amount === '' ? null : round((float)$own_amount, 2));
+    }
     flash('Utilisateur mis à jour.', 'success');
     redirect('/admin/users');
 }
@@ -81,6 +91,12 @@ require __DIR__ . '/../../includes/header.php';
                     <?php endforeach; ?>
                 </div>
             </div>
+        </div>
+        <div class="form-group">
+            <label for="own-amount">Cotisation particulière — saison <?= $fee['season'] ?>-<?= $fee['season'] + 1 ?> (€, si rôle Patineur)</label>
+            <input type="hidden" name="fee_season" value="<?= $fee['season'] ?>">
+            <input type="number" id="own-amount" name="own_amount" step="0.01" min="0" value="<?= e($fee['own_amount']) ?>" placeholder="<?= e($fee['group_price']) ?>" style="max-width:420px;">
+            <p><small>Montant total pour l’année, à la place du tarif du groupe<?= $fee['group_price'] === null ? '' : ' (' . e(money((float)$fee['group_price'])) . ')' ?>. Laissez vide pour appliquer le tarif du groupe.</small></p>
         </div>
         <?php if ($patineurs): ?>
         <div class="form-group"><label>Enfants (si rôle Parent)</label>
