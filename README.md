@@ -26,7 +26,7 @@ Application web de gestion pour le club de patinage artistique **Axel Tournai F�
 **Panneau d'administration**
 - Gestion des membres (création, modification, suppression, rôles, statuts)
 - Gestion des groupes (horaires, tarifs, description)
-- Inscription/désinscription aux groupes
+- Choix du groupe dans la fiche du membre
 - Enregistrement des présences par séance
 - Gestion financière par saison (licence, saison Tournai, Wasquehal P1/P2, compétitions)
 - Historique des paiements
@@ -69,7 +69,7 @@ patinage_club/
 │   ├── auth/               # login, register, logout, profile, change_password
 │   ├── main/               # dashboard, attendance (espace membre)
 │   └── admin/              # dashboard, users, groups, attendance, payments,
-│                           # registrations, reports, send_email, database
+│                           # reports, send_email, database
 └── static/
     ├── css/                # base.css, style.css, home.css, admin.css, auth.css…
     ├── js/                 # nav.js (menu burger + toggle mot de passe)
@@ -150,7 +150,6 @@ Modifier `config.php` avant le déploiement :
 | `/admin` | Dashboard administrateur |
 | `/admin/users` | Gestion des membres |
 | `/admin/groups` | Gestion des groupes |
-| `/admin/registrations` | Inscriptions aux groupes |
 | `/admin/attendance` | Suivi des présences |
 | `/admin/payments` | Gestion financière |
 | `/admin/reports` | Rapports |

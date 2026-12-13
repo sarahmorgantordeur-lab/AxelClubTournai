@@ -44,7 +44,6 @@ $routes = [
     'admin/payments'        => 'pages/admin/payments.php',
     'admin/payments/add'    => 'pages/admin/payments_add.php',
     'admin/payments/import' => 'pages/admin/payments_import.php',
-    'admin/registrations'   => 'pages/admin/registrations.php',
     'admin/reports'         => 'pages/admin/reports.php',
     'admin/send-email'      => 'pages/admin/send_email.php',
     'admin/profile'         => 'pages/admin/profile.php',
@@ -64,8 +63,6 @@ $patterns = [
     '#^admin/users/(\d+)/payments/update$#'    => ['pages/admin/user_payments_update.php', 'user_id'],
     '#^admin/groups/(\d+)/edit$#'              => ['pages/admin/groups_edit.php', 'group_id'],
     '#^admin/groups/(\d+)/delete$#'            => ['pages/admin/groups_delete.php', 'group_id'],
-    '#^admin/registrations/register/(\d+)$#'   => ['pages/admin/reg_register.php', 'user_id'],
-    '#^admin/registrations/unregister/(\d+)$#' => ['pages/admin/reg_unregister.php', 'user_id'],
     '#^admin/database/(\w+)$#'                 => ['pages/admin/database_table.php', 'table_name'],
 ];
 

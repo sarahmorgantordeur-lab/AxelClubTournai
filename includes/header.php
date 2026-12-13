@@ -37,7 +37,6 @@ $__body_class = $__body_class ?? '';
                 <li><a href="/admin" <?= $__active==='admin_dashboard'?'class="active"':'' ?>>Tableau de Bord</a></li>
                 <li><a href="/admin/users" <?= $__active==='admin_users'?'class="active"':'' ?>>Membres</a></li>
                 <li><a href="/admin/groups" <?= $__active==='admin_groups'?'class="active"':'' ?>>Groupes</a></li>
-                <li><a href="/admin/registrations" <?= $__active==='admin_reg'?'class="active"':'' ?>>Réinscriptions</a></li>
                 <li><a href="/admin/attendance" <?= $__active==='admin_att'?'class="active"':'' ?>>Présences</a></li>
                 <li><a href="/admin/payments" <?= $__active==='admin_pay'?'class="active"':'' ?>>Paiements</a></li>
                 <li><a href="/admin/reports" <?= $__active==='admin_reports'?'class="active"':'' ?>>Rapports</a></li>
