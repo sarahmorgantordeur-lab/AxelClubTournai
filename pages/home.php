@@ -1,7 +1,7 @@
 <?php
 $__title = t('home.meta_title');
 $__meta_desc = t('home.meta_desc');
-$__extra_css = ['home.css?v=' . filemtime(__DIR__ . '/../static/css/home.css')];
+$__extra_css = ['home.css'];
 $__extra_head = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsClub","name":"Axel Club Tournai","description":"' . t('home.schema_desc') . '","url":"' . base_url() . '","email":"axelclubtournaifedere@gmail.com","foundingDate":"2010","sport":"Patinage artistique","address":{"@type":"PostalAddress","addressLocality":"Tournai","addressRegion":"Hainaut","addressCountry":"BE"}}</script>';
 require __DIR__ . '/../includes/header.php';
 ?>

@@ -5,6 +5,8 @@ $__active = $__active ?? '';
 $__extra_css = $__extra_css ?? [];
 $__extra_head = $__extra_head ?? '';
 $__body_class = $__body_class ?? '';
+// L'adresse change avec le fichier : le navigateur ne garde jamais un ancien style
+$__css = fn(string $file) => '/static/css/' . $file . '?v=' . (@filemtime(__DIR__ . '/../static/css/' . $file) ?: 0);
 ?>
 <!DOCTYPE html>
 <html lang="<?= e($__locale ?? 'fr') ?>">
@@ -20,11 +22,11 @@ $__body_class = $__body_class ?? '';
     <meta name="description" content="<?= e($__meta_desc) ?>">
     <meta name="robots" content="index, follow">
     <?php endif; ?>
-    <link rel="stylesheet" href="/static/css/base.css">
+    <link rel="stylesheet" href="<?= e($__css('base.css')) ?>">
     <?php foreach ($__extra_css as $css): ?>
-    <link rel="stylesheet" href="/static/css/<?= e($css) ?>">
+    <link rel="stylesheet" href="<?= e($__css($css)) ?>">
     <?php endforeach; ?>
-    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="<?= e($__css('style.css')) ?>">
     <?= $__extra_head ?>
 </head>
 <body<?= $__body_class ? ' class="' . e($__body_class) . '"' : '' ?>>

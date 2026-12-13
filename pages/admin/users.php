@@ -107,7 +107,7 @@ require __DIR__ . '/../../includes/header.php';
                 $show_children = $is_parent && ($role_filter === 'parent' || !$is_skater);
                 $children = $children ?: 'Aucun patineur lié'; ?>
             <tr>
-                <td><?php if ($is_skater): ?><button type="button" class="member-open" data-profile="profile-<?= (int)$u['id'] ?>" aria-haspopup="dialog" title="Voir le profil et les contacts d’urgence"><?= e($u['first_name']) ?> <?= e($u['last_name']) ?></button><?php else: ?><strong><?= e($u['first_name']) ?> <?= e($u['last_name']) ?></strong><?php endif; ?></td>
+                <td><button type="button" class="member-open" data-profile="profile-<?= (int)$u['id'] ?>" aria-haspopup="dialog" title="Voir le profil"><?= e($u['first_name']) ?> <?= e($u['last_name']) ?></button></td>
                 <td><?php foreach($u['roles'] as $r): ?><span class="badge badge-info" style="margin-right:2px;"><?= e($r) ?></span><?php endforeach; ?></td>
                 <td><?= $show_children ? ($child_groups ?: '-') : e($ug ? $ug['name'] : '-') ?></td>
                 <?php if ($role_filter === 'parent'): ?>
@@ -143,11 +143,9 @@ require __DIR__ . '/../../includes/header.php';
         <?php endif; ?>
     </div></section>
 </div>
-<?php foreach ($users as $member) {
-    if (user_has_role($member, 'patineur')) require __DIR__ . '/../../includes/member_modal.php';
-} ?>
+<?php foreach ($users as $member) require __DIR__ . '/../../includes/member_modal.php'; ?>
 <script>
-// Fiche d'un patineur : s'ouvre sur son nom, se ferme avec ×, Échap ou un clic à côté
+// Fiche d'un membre : s'ouvre sur son nom, se ferme avec ×, Échap ou un clic à côté
 document.querySelectorAll('.member-open').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.profile).showModal()));
 document.querySelectorAll('.member-modal').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 // Ferme les menus d'export après un choix, un clic à l'extérieur ou Échap
