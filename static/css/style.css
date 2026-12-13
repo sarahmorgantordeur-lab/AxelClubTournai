@@ -864,3 +864,54 @@ footer .footer-credit {
 /* « Supprimer » reste au bord droit, même sans bouton « Paiements » */
 .member-actions form { margin-left: auto; }
 @media (min-width: 768px) { .member-actions { flex-wrap: nowrap; } }
+
+/* ===== Fiche patineur (liste des membres) ===== */
+.member-open {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 700;
+    color: var(--ice-deep);
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+.member-modal {
+    width: min(520px, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--text-main);
+    overflow-y: auto;
+}
+.member-modal::backdrop { background: rgba(10, 35, 55, .55); }
+.member-modal-body { position: relative; padding: 1.5rem; }
+.member-modal h3 { margin: 0 2.5rem 1rem 0; color: var(--ice-deep); font-size: 1.4rem; }
+.member-modal h4 { margin: 0 0 .4rem; color: var(--ice-deep); font-size: 1rem; }
+.member-modal section { margin-bottom: 1.25rem; }
+.member-modal ul { list-style: none; margin: 0; padding: 0; }
+.member-modal a:not(.btn) { color: var(--ice-deep); text-decoration: underline; }
+.member-modal-emergency { padding: 1rem; border-left: 4px solid var(--danger); border-radius: 6px; background: #fdf1f1; }
+.member-modal-emergency li { font-size: 1.15rem; font-weight: 700; line-height: 1.8; }
+.member-modal dl { display: grid; grid-template-columns: auto 1fr; gap: .45rem 1rem; margin: 0; }
+.member-modal dt { color: var(--text-medium); }
+.member-modal dd { margin: 0; overflow-wrap: anywhere; }
+.member-modal-close {
+    position: absolute;
+    top: .75rem;
+    right: .75rem;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ice-light);
+    color: var(--ice-deep);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+}
