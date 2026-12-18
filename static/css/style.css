@@ -995,3 +995,7 @@ html:has(.member-modal[open]) { overflow: hidden; }
 .session-people-present h3 { color: var(--success); }
 .session-people-absent h3 { color: var(--danger); }
 .member-modal-footer form { margin: 0; }
+
+/* Icône e-mail du pied de page : fond clair pour garder les couleurs du dessin */
+footer .contact-icon-mail { background: #fff; }
+footer .contact-icon-mail img { display: block; }
