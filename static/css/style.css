@@ -1003,7 +1003,8 @@ footer .contact-icon-logo { background: none; }
 footer .contact-icon-logo img { display: block; width: 30px; height: 30px; }
 
 /* ===== Horaire spécial dans un événement ===== */
-.event-wide { grid-column: 1 / -1; }
+.event-list { display: flex; flex-direction: column; gap: var(--space-lg); }
+.event-card { width: 100%; }
 .holiday-schedule { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-md); margin: var(--space-md) 0; }
 .holiday-day { padding: 1rem; border: 1px solid var(--silver-light); border-top: 4px solid var(--ice-dark); border-radius: var(--radius-sm); background: #fff; }
 .holiday-day.is-same { border-top-color: var(--success); }

@@ -65,7 +65,16 @@ $events = [
         'signature' => 'Bien sportivement, le comité',
     ],
 ];
-usort($events, fn($a, $b) => strcmp($a['date'], $b['date']));
+// Le plus récent en haut
+usort($events, fn($a, $b) => strcmp($b['date'], $a['date']));
+// Date en français, ex. « Samedi 26 septembre 2026 »
+$event_date = function (string $date): string {
+    $d = date_create($date);
+    if (!$d) return $date;
+    $days = [1 => 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+    $months = [1 => 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    return $days[(int)$d->format('N')] . ' ' . (int)$d->format('j') . ' ' . $months[(int)$d->format('n')] . ' ' . $d->format('Y');
+};
 
 $__title = 'Événements - Axel Club Tournai';
 $__meta_desc = t('events.meta_desc');
@@ -81,11 +90,11 @@ $__ig_link = '<a href="https://www.instagram.com/axelclubtournai/" target="_blan
 
 <div class="container" style="padding:var(--space-xl) var(--space-md);">
     <?php if ($events): ?>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--space-lg);">
+    <div class="event-list">
         <?php foreach ($events as $ev): ?>
-        <div class="card<?= !empty($ev['schedule']) ? ' event-wide' : '' ?>">
+        <div class="card event-card">
             <h3 style="color:var(--ice-deep);margin-bottom:var(--space-xs);"><?= e($ev['title']) ?></h3>
-            <p style="color:var(--text-light);font-weight:600;margin-bottom:var(--space-xs);"><?= e($ev['date_label'] ?? format_date($ev['date'], 'd F Y')) ?><?php if (!empty($ev['time'])): ?> · <?= e(str_replace(':', ' h ', $ev['time'])) ?><?php endif; ?><?= !empty($ev['location']) ? ' — ' . e($ev['location']) : '' ?></p>
+            <p style="color:var(--text-light);font-weight:600;margin-bottom:var(--space-xs);"><?= e($ev['date_label'] ?? $event_date($ev['date'])) ?><?php if (!empty($ev['time'])): ?> · <?= e(str_replace(':', ' h ', $ev['time'])) ?><?php endif; ?><?= !empty($ev['location']) ? ' — ' . e($ev['location']) : '' ?></p>
             <?php if (!empty($ev['address'])): ?>
             <p><?php if (!empty($ev['map_url'])): ?><a href="<?= e($ev['map_url']) ?>" target="_blank" rel="noopener noreferrer"><?= e($ev['address']) ?></a><?php else: ?><?= e($ev['address']) ?><?php endif; ?></p>
             <?php endif; ?>
