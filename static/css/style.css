@@ -999,3 +999,5 @@ html:has(.member-modal[open]) { overflow: hidden; }
 /* Icône e-mail du pied de page : fond clair pour garder les couleurs du dessin */
 footer .contact-icon-mail { background: #fff; }
 footer .contact-icon-mail img { display: block; }
+footer .contact-icon-logo { background: none; }
+footer .contact-icon-logo img { display: block; width: 30px; height: 30px; }
