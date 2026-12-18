@@ -31,8 +31,8 @@ $events = [
                     ['Fente', 'Glace 18h00 – 19h00', 'Glace 18h30 – 19h30'],
                     ['Pas de Géant', 'Glace 18h00 – 20h00', 'Glace 18h30 – 20h30'],
                     ['Pirouette', 'Glace 18h00 – 20h00', 'Glace 18h30 – 20h30'],
-                    ['Adultes débutants', 'Glace 20h00 – 21h00', 'Glace 20h30 – 21h30'],
-                    ['Arabesque', 'Glace 20h00 – 22h00', 'Glace 20h30 – 22h30'],
+                    ['Adultes débutants', 'Glace 19h00 – 20h00', 'Glace 19h30 – 20h30'],
+                    ['Arabesque', 'Glace 19h00 – 21h00', 'Glace 19h30 – 21h30'],
                 ],
             ],
             [
