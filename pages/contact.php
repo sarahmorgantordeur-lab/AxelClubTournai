@@ -1,5 +1,5 @@
 <?php
-$__title = 'Contact - Axel Club Tournai';
+$__title = t('title.contact');
 $__meta_desc = t('contact.meta_desc');
 $__extra_css = ['home.css', 'groups.css'];
 $__active = 'contact';

@@ -1,4 +1,4 @@
-<?php // Texte du ROI : doc_reu_26_09_26.pdf, pages 3 et 4. ?>
+<?php // Texte officiel du ROI : doc_reu_26_09_26.pdf, pages 3 et 4. ?>
 <div lang="fr" class="roi-document">
 <p>Chaussée d’Audenarde, 196 — 7500 TOURNAI<br>N° Entreprise : 443.452.821<br>Compte financier : BE34 2750 0250 7190</p>
 <section>

@@ -1,5 +1,5 @@
 <?php
-$__title = 'À Propos - Axel Club Tournai';
+$__title = t('title.about');
 $__meta_desc = t('about.meta_desc');
 $__extra_css = ['home.css', 'about.css'];
 $__active = 'about';

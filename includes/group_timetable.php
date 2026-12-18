@@ -26,7 +26,7 @@ foreach ($storedGroups as $storedGroup) {
         <article class="group-card">
             <div class="group-card-header">
                 <h3><?= e($group['name']) ?></h3>
-                <?php if (!empty($g['description'])): ?><p><?= e($g['description']) ?></p><?php endif; ?>
+                <?php if (group_description($g) !== ""): ?><p><?= e(group_description($g)) ?></p><?php endif; ?>
             </div>
             <div class="group-card-body">
                 <div class="group-info-item timetable-heading">
@@ -37,7 +37,7 @@ foreach ($storedGroups as $storedGroup) {
                 <?php if ($admin_lines): // L'horaire saisi dans l'admin prime sur celui du document ?>
                 <section class="timetable-period">
                     <ul>
-                        <?php foreach ($admin_lines as $line): ?><li><strong><?= e($line) ?></strong></li><?php endforeach; ?>
+                        <?php foreach ($admin_lines as $line): ?><li><strong><?= e(translate_schedule_text($line)) ?></strong></li><?php endforeach; ?>
                     </ul>
                 </section>
                 <?php elseif (!$group['periods']): ?><p><?= e(t('groups.schedule.tbd')) ?></p><?php endif; ?>
@@ -48,7 +48,7 @@ foreach ($storedGroups as $storedGroup) {
                         <?php foreach ($period['slots'] as $slot): ?>
                         <li>
                             <strong><?= e(t($slot['day'] === 'sunday' ? 'groups.timetable.sunday' : 'groups.schedule_table.day.' . $slot['day'])) ?></strong>
-                            <span><?= e($slot['time'] ?: t('groups.timetable.pending')) ?></span>
+                            <span><?= e($slot['time'] ? translate_schedule_text($slot['time']) : t('groups.timetable.pending')) ?></span>
                             <span class="timetable-location"><?= e(t('groups.timetable.' . $slot['activity'])) ?> · <?= e($slot['place']) ?></span>
                         </li>
                         <?php endforeach; ?>

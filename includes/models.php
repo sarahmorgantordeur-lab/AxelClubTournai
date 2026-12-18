@@ -147,9 +147,10 @@ function group_member_count(int $group_id): int {
     return (int)$stmt->fetchColumn();
 }
 
-function group_create(array $data): void {
+function group_create(array $data): int {
     get_db()->prepare("INSERT INTO groups (name,schedule,price_per_season,description) VALUES (?,?,?,?)")
         ->execute([$data['name'], $data['schedule'] ?? null, $data['price_per_season'] ?? null, $data['description'] ?? null]);
+    return (int)get_db()->lastInsertId();
 }
 
 function group_update(int $id, array $data): void {

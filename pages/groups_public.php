@@ -1,5 +1,5 @@
 <?php
-$__title = "Groupes d'Entraînement - Axel Club Tournai";
+$__title = t('title.groups');
 $__meta_desc = t('groups.meta_desc');
 $__extra_css = ['home.css', 'groups.css'];
 $__active = 'groups';

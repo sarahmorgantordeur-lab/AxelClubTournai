@@ -77,8 +77,8 @@ foreach ($patterns as $pattern => [$page, $param]) {
 
 // 404
 http_response_code(404);
-$__title = 'Page non trouvée';
+$__title = t('title.404');
 $__extra_css = ['home.css'];
 require __DIR__ . '/includes/header.php';
-echo '<div class="container" style="text-align:center;padding:80px 20px;"><h1>404</h1><p>Page non trouvée.</p><a href="/" class="btn btn-primary">Retour à l\'accueil</a></div>';
+echo '<div class="container" style="text-align:center;padding:80px 20px;"><h1>404</h1><p>' . e(t('error404.text')) . '</p><a href="/" class="btn btn-primary">' . e(t('error404.back')) . '</a></div>';
 require __DIR__ . '/includes/footer.php';

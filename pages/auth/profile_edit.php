@@ -5,7 +5,7 @@ csrf_check();
 $user = auth_user();
 $email = trim($_POST['email'] ?? $user['email']);
 if ($email !== $user['email'] && user_find_by_email($email)) {
-    flash('Cet email est déjà utilisé.', 'error');
+    flash(t('profile.flash.email_taken'), 'error');
     redirect('/auth/profile');
 }
 $contacts = array_filter(array_map('trim', $_POST['emergency_contacts'] ?? []), fn($c) => $c !== '');
@@ -22,5 +22,5 @@ user_update($user['id'], [
     'emergency_contacts' => array_values($contacts),
     'date_of_birth' => $_POST['date_of_birth'] ?? $user['date_of_birth'],
 ]);
-flash('Profil mis à jour avec succès.', 'success');
+flash(t('profile.flash.updated'), 'success');
 redirect('/auth/profile');

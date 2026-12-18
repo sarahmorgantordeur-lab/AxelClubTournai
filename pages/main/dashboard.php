@@ -10,7 +10,7 @@ if (user_has_role($user, 'parent')) {
         $children_data[] = ['child' => $child];
     }
 }
-$__title = 'Tableau de Bord - Axel Club';
+$__title = t('title.dashboard');
 $__extra_css = ['dashboard.css'];
 $__active = 'dashboard';
 $__body_class = 'dashboard-container';
@@ -19,8 +19,8 @@ require __DIR__ . '/../../includes/header.php';
 <div class="dashboard-content">
     <div class="dashboard-header">
         <div>
-            <h1>Bonjour, <?= e($user['first_name']) ?> !</h1>
-            <p class="welcome-message">Bienvenue sur votre espace personnel</p>
+            <h1><?= e(t('dashboard.hello', ['name' => $user['first_name']])) ?></h1>
+            <p class="welcome-message"><?= e(t('dashboard.welcome')) ?></p>
         </div>
         <span class="badge badge-info"><?= e(get_role_display($user['roles'])) ?></span>
     </div>
@@ -28,12 +28,12 @@ require __DIR__ . '/../../includes/header.php';
     <div class="stats">
         <div class="stat-card">
             <div class="stat-icon">👥</div>
-            <h4>Mon Groupe</h4>
+            <h4><?= e(t('dashboard.my_group')) ?></h4>
             <p class="stat-number"><?= e($grp ? $grp['name'] : '-') ?></p>
         </div>
         <div class="stat-card accent">
             <div class="stat-icon">📊</div>
-            <h4>Présence (saison)</h4>
+            <h4><?= e(t('dashboard.attendance_season')) ?></h4>
             <p class="stat-number"><?= user_attendance_rate($user['id']) ?>%</p>
         </div>
         <?php foreach ($sites as $site): ?>
@@ -45,42 +45,42 @@ require __DIR__ . '/../../includes/header.php';
         <?php endforeach; ?>
         <div class="stat-card success">
             <div class="stat-icon">🎯</div>
-            <h4>Total Séances</h4>
+            <h4><?= e(t('dashboard.total_sessions')) ?></h4>
             <p class="stat-number"><?= count($attendances) ?></p>
         </div>
         <div class="stat-card warning">
             <div class="stat-icon">✨</div>
-            <h4>Statut</h4>
-            <p class="stat-number" style="font-size:1.5rem;"><?= e(ucfirst($user['status'] ?? 'actif')) ?></p>
+            <h4><?= e(t('dashboard.status')) ?></h4>
+            <p class="stat-number" style="font-size:1.5rem;"><?= e(user_status_label($user['status'] ?? 'active')) ?></p>
         </div>
     </div>
 
     <div class="dashboard-grid">
         <div class="info-card">
             <div class="info-card-header">
-                <h3>Mes Informations</h3>
-                <a href="/auth/profile" class="btn btn-secondary btn-sm">Modifier</a>
+                <h3><?= e(t('dashboard.my_info')) ?></h3>
+                <a href="/auth/profile" class="btn btn-secondary btn-sm"><?= e(t('common.edit')) ?></a>
             </div>
             <div class="info-card-body">
                 <div class="member-info-grid">
-                    <div class="info-item"><label>Nom complet</label><span><?= e($user['first_name']) ?> <?= e($user['last_name']) ?></span></div>
-                    <div class="info-item"><label>Email</label><span><?= e($user['email']) ?></span></div>
-                    <div class="info-item"><label>Téléphone</label><span><?= e($user['phone'] ?? 'Non renseigné') ?></span></div>
-                    <div class="info-item"><label>Groupe</label><span><?= e($grp ? $grp['name'] : 'Non assigné') ?></span></div>
+                    <div class="info-item"><label><?= e(t('dashboard.full_name')) ?></label><span><?= e($user['first_name']) ?> <?= e($user['last_name']) ?></span></div>
+                    <div class="info-item"><label><?= e(t('profile.email')) ?></label><span><?= e($user['email']) ?></span></div>
+                    <div class="info-item"><label><?= e(t('profile.phone')) ?></label><span><?= e($user['phone'] ?: t('dashboard.not_set')) ?></span></div>
+                    <div class="info-item"><label><?= e(t('profile.group')) ?></label><span><?= e($grp ? $grp['name'] : t('dashboard.no_group')) ?></span></div>
                 </div>
             </div>
         </div>
         <div class="info-card">
-            <div class="info-card-header"><h3>Actions rapides</h3></div>
+            <div class="info-card-header"><h3><?= e(t('dashboard.quick_actions')) ?></h3></div>
             <div class="info-card-body">
                 <div class="quick-actions">
-                    <a href="/my-attendance" class="quick-action-btn"><span>📅</span><span>Mes présences</span></a>
-                    <a href="/auth/profile" class="quick-action-btn"><span>👤</span><span>Mon profil</span></a>
-                    <a href="/groupes" class="quick-action-btn"><span>👥</span><span>Voir les groupes</span></a>
+                    <a href="/my-attendance" class="quick-action-btn"><span>📅</span><span><?= e(t('dashboard.my_attendance')) ?></span></a>
+                    <a href="/auth/profile" class="quick-action-btn"><span>👤</span><span><?= e(t('dashboard.my_profile')) ?></span></a>
+                    <a href="/groupes" class="quick-action-btn"><span>👥</span><span><?= e(t('dashboard.see_groups')) ?></span></a>
                     <?php if (user_has_role($user, 'admin')): ?>
-                    <a href="/admin" class="quick-action-btn"><span>⚙️</span><span>Administration</span></a>
+                    <a href="/admin" class="quick-action-btn"><span>⚙️</span><span><?= e(t('nav.admin')) ?></span></a>
                     <?php else: ?>
-                    <a href="/a-propos" class="quick-action-btn"><span>ℹ️</span><span>À propos</span></a>
+                    <a href="/a-propos" class="quick-action-btn"><span>ℹ️</span><span><?= e(t('nav.about')) ?></span></a>
                     <?php endif; ?>
                 </div>
             </div>
@@ -89,12 +89,12 @@ require __DIR__ . '/../../includes/header.php';
 
     <?php if ($grp): ?>
     <div class="info-card" style="margin-top:var(--space-lg);">
-        <div class="info-card-header"><h3>Informations du Groupe</h3></div>
+        <div class="info-card-header"><h3><?= e(t('dashboard.group_info')) ?></h3></div>
         <div class="info-card-body">
             <div class="member-info-grid">
-                <div class="info-item"><label>Nom du groupe</label><span><?= e($grp['name']) ?></span></div>
-                <div class="info-item"><label>Horaires</label><span><?= nl2br(e($grp['schedule'] ?: 'À confirmer')) ?></span></div>
-                <div class="info-item"><label>Tarif par saison</label><span><?= $grp['price_per_season'] ? number_format($grp['price_per_season'],2).'€' : '-' ?></span></div>
+                <div class="info-item"><label><?= e(t('dashboard.group_name')) ?></label><span><?= e($grp['name']) ?></span></div>
+                <div class="info-item"><label><?= e(t('groups.schedule.label')) ?></label><span><?= nl2br(e($grp['schedule'] ? translate_schedule_text($grp['schedule']) : t('groups.schedule.tbd'))) ?></span></div>
+                <div class="info-item"><label><?= e(t('dashboard.price_per_season')) ?></label><span><?= $grp['price_per_season'] ? e(money((float)$grp['price_per_season'])) : '-' ?></span></div>
             </div>
         </div>
     </div>
@@ -102,7 +102,7 @@ require __DIR__ . '/../../includes/header.php';
 
     <?php if ($children_data): ?>
     <div class="info-card" style="margin-top:var(--space-lg);">
-        <div class="info-card-header"><h3>Mes enfants</h3></div>
+        <div class="info-card-header"><h3><?= e(t('profile.children')) ?></h3></div>
         <div class="info-card-body">
             <?php foreach ($children_data as $i => $item): $cgrp=user_group($item['child']['id']); ?>
             <div style="<?= $i<count($children_data)-1?'border-bottom:1px solid var(--silver-light);padding-bottom:var(--space-md);margin-bottom:var(--space-md);':'' ?>">
@@ -110,8 +110,8 @@ require __DIR__ . '/../../includes/header.php';
                     <?php if ($cgrp): ?><span style="font-weight:400;font-size:.85rem;color:var(--text-light);"> — <?= e($cgrp['name']) ?></span><?php endif; ?>
                 </h4>
                 <div class="member-info-grid">
-                    <div class="info-item"><label>Taux de présence</label><span><?= user_attendance_rate($item['child']['id']) ?>%</span></div>
-                    <div class="info-item"><label>Séances</label><span><?= count(user_attendances($item['child']['id'])) ?></span></div>
+                    <div class="info-item"><label><?= e(t('profile.attendance_rate')) ?></label><span><?= user_attendance_rate($item['child']['id']) ?>%</span></div>
+                    <div class="info-item"><label><?= e(t('profile.sessions')) ?></label><span><?= count(user_attendances($item['child']['id'])) ?></span></div>
                 </div>
             </div>
             <?php endforeach; ?>

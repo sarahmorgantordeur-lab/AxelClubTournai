@@ -7,13 +7,13 @@ $current = $_POST['current_password'] ?? '';
 $new = $_POST['new_password'] ?? '';
 $confirm = $_POST['confirm_new_password'] ?? '';
 if (!password_verify($current, $user['password_hash'])) {
-    flash('Mot de passe actuel incorrect.', 'error');
+    flash(t('profile.flash.wrong_password'), 'error');
 } elseif ($new !== $confirm) {
-    flash('Les nouveaux mots de passe ne correspondent pas.', 'error');
+    flash(t('profile.flash.new_password_mismatch'), 'error');
 } elseif (strlen($new) < 8) {
-    flash('Le nouveau mot de passe doit contenir au moins 8 caractères.', 'error');
+    flash(t('profile.flash.password_short'), 'error');
 } else {
     user_change_password($user['id'], $new);
-    flash('Mot de passe modifié avec succès.', 'success');
+    flash(t('profile.flash.password_changed'), 'success');
 }
 redirect('/auth/profile');

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/group_translations.php';
 function name_key(string $value): string {
     return strtolower(strtr(trim($value), [
         'à'=>'a','â'=>'a','ä'=>'a','À'=>'a','Â'=>'a','Ä'=>'a','ç'=>'c','Ç'=>'c',
@@ -38,6 +39,8 @@ function get_db(): PDO {
         )');
         // Seuls les montants saisis à la main comptent ; ceux venus du premier import sont ignorés
         try { $pdo->exec('ALTER TABLE member_dues ADD COLUMN manual INTEGER NOT NULL DEFAULT 0'); } catch (PDOException $e) {}
+        // Descriptions des groupes en anglais, néerlandais et espagnol
+        group_translations_install($pdo);
     }
     return $pdo;
 }

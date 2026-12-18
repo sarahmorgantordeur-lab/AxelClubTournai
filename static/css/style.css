@@ -1018,3 +1018,6 @@ footer .contact-icon-logo img { display: block; width: 30px; height: 30px; }
 .holiday-usual { display: block; margin-top: .15rem; color: var(--text-light); font-size: .8rem; }
 .holiday-new { display: block; font-weight: 700; color: var(--ice-deep); }
 .holiday-day.is-same .holiday-new { font-weight: 400; color: var(--text-dark); }
+
+/* ===== Sélecteur de langue compact ===== */
+.navbar .nav-links li.lang-switch a { padding: .3rem .25rem; }

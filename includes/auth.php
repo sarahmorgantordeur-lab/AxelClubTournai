@@ -29,7 +29,7 @@ function current_user_has_role(string $role): bool {
 
 function login_required(): void {
     if (!is_logged_in()) {
-        flash('Veuillez vous connecter.', 'error');
+        flash(t('flash.login_required'), 'error');
         redirect('/auth/login');
     }
 }
@@ -37,12 +37,11 @@ function login_required(): void {
 function admin_required(): void {
     login_required();
     if (!current_user_has_role('admin')) {
-        flash('Accès refusé.', 'error');
+        flash(t('flash.access_denied'), 'error');
         redirect('/dashboard');
     }
 }
 
 function get_role_display(array $roles): string {
-    $map = ['admin' => 'Administrateur', 'patineur' => 'Patineur', 'parent' => 'Parent'];
-    return implode(', ', array_map(fn($r) => $map[$r] ?? ucfirst($r), $roles));
+    return implode(', ', array_map(fn($r) => in_array($r, ['admin', 'patineur', 'parent'], true) ? t('role.' . $r) : ucfirst($r), $roles));
 }
