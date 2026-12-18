@@ -13,6 +13,57 @@ $events = [
         'closing' => 'Nous vous remercions d’avance pour votre présence et avons hâte de vous retrouver lors de cette réunion.',
         'signature' => 'Bien sportivement, le comité',
     ],
+    [
+        'title' => 'Horaires des vacances de Noël',
+        'date' => '2026-12-21',
+        'date_label' => 'Du lundi 21 décembre 2026 au dimanche 3 janvier 2027',
+        'description' => 'Pendant les vacances de Noël, certains entraînements à Tournai changent d’heure. Voici, jour par jour, l’horaire de chaque groupe. Les horaires habituels reprennent le lundi 4 janvier 2027.',
+        'schedule' => [
+            [
+                'day' => 'Lundi', 'place' => 'Tournai', 'change' => 'Pas de changement',
+                'rows' => [['Axel', 'Glace 18h30 – 20h30', null]],
+            ],
+            [
+                'day' => 'Mardi', 'place' => 'Tournai', 'change' => 'Tout est décalé de 30 minutes',
+                'rows' => [
+                    ['Citron', 'Glace 18h00 – 18h45', 'Glace 18h30 – 19h15'],
+                    ['Cigogne', 'Glace 18h00 – 19h00', 'Glace 18h30 – 19h30'],
+                    ['Fente', 'Glace 18h00 – 19h00', 'Glace 18h30 – 19h30'],
+                    ['Pas de Géant', 'Glace 18h00 – 20h00', 'Glace 18h30 – 20h30'],
+                    ['Pirouette', 'Glace 18h00 – 20h00', 'Glace 18h30 – 20h30'],
+                    ['Adultes débutants', 'Glace 20h00 – 21h00', 'Glace 20h30 – 21h30'],
+                    ['Arabesque', 'Glace 20h00 – 22h00', 'Glace 20h30 – 22h30'],
+                ],
+            ],
+            [
+                'day' => 'Mercredi', 'place' => 'Tournai', 'change' => 'PPG à 17h00, glace décalée de 30 minutes',
+                'rows' => [
+                    ['Citron', 'Glace 18h00 – 18h45', 'Glace 18h30 – 19h15'],
+                    ['Cigogne', 'Glace 18h00 – 19h00', 'Glace 18h30 – 19h30'],
+                    ['Fente', "PPG 16h00 – 17h30\nGlace 18h00 – 19h00", "PPG 17h00 – 18h30\nGlace 18h30 – 19h30"],
+                    ['Pas de Géant', "PPG 16h00 – 17h30\nGlace 18h00 – 20h00", "PPG 17h00 – 18h30\nGlace 18h30 – 20h30"],
+                    ['Pirouette', "PPG 16h00 – 17h30\nGlace 18h00 – 20h00", "PPG 17h00 – 18h30\nGlace 18h30 – 20h30"],
+                    ['Axel', 'Glace 19h00 – 21h00', 'Glace 19h30 – 21h30'],
+                ],
+            ],
+            [
+                'day' => 'Samedi', 'place' => 'Wasquehal', 'change' => 'Pas de changement',
+                'rows' => [
+                    ['Axel', "PPG 08h45 – 09h45\nGlace 10h00 – 12h15", null],
+                    ['Arabesque', 'Glace 10h00 – 12h15', null],
+                ],
+            ],
+            [
+                'day' => 'Dimanche 27 décembre', 'place' => 'Wasquehal', 'change' => 'Séance ajoutée, comme le samedi',
+                'rows' => [
+                    ['Axel', '—', "PPG 08h45 – 09h45\nGlace 10h00 – 12h15"],
+                    ['Arabesque', '—', 'Glace 10h00 – 12h15'],
+                ],
+            ],
+        ],
+        'closing' => 'PPG : préparation physique générale. En cas de question, contactez-nous par e-mail.',
+        'signature' => 'Bien sportivement, le comité',
+    ],
 ];
 usort($events, fn($a, $b) => strcmp($a['date'], $b['date']));
 
@@ -32,13 +83,37 @@ $__ig_link = '<a href="https://www.instagram.com/axelclubtournai/" target="_blan
     <?php if ($events): ?>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--space-lg);">
         <?php foreach ($events as $ev): ?>
-        <div class="card">
+        <div class="card<?= !empty($ev['schedule']) ? ' event-wide' : '' ?>">
             <h3 style="color:var(--ice-deep);margin-bottom:var(--space-xs);"><?= e($ev['title']) ?></h3>
-            <p style="color:var(--text-light);font-weight:600;margin-bottom:var(--space-xs);"><?= format_date($ev['date'], 'd F Y') ?><?php if (!empty($ev['time'])): ?> · <?= e(str_replace(':', ' h ', $ev['time'])) ?><?php endif; ?><?= !empty($ev['location']) ? ' — ' . e($ev['location']) : '' ?></p>
+            <p style="color:var(--text-light);font-weight:600;margin-bottom:var(--space-xs);"><?= e($ev['date_label'] ?? format_date($ev['date'], 'd F Y')) ?><?php if (!empty($ev['time'])): ?> · <?= e(str_replace(':', ' h ', $ev['time'])) ?><?php endif; ?><?= !empty($ev['location']) ? ' — ' . e($ev['location']) : '' ?></p>
             <?php if (!empty($ev['address'])): ?>
             <p><?php if (!empty($ev['map_url'])): ?><a href="<?= e($ev['map_url']) ?>" target="_blank" rel="noopener noreferrer"><?= e($ev['address']) ?></a><?php else: ?><?= e($ev['address']) ?><?php endif; ?></p>
             <?php endif; ?>
             <?php if (!empty($ev['description'])): ?><p style="color:var(--text-medium);"><?= e($ev['description']) ?></p><?php endif; ?>
+            <?php if (!empty($ev['schedule'])): ?>
+            <div class="holiday-schedule">
+                <?php foreach ($ev['schedule'] as $day): $same = array_filter(array_column($day['rows'], 2)) === []; ?>
+                <section class="holiday-day<?= $same ? ' is-same' : '' ?>">
+                    <h4><?= e($day['day']) ?> <span><?= e($day['place']) ?></span></h4>
+                    <p class="holiday-change"><?= e($day['change']) ?></p>
+                    <table>
+                        <thead><tr><th scope="col">Groupe</th><th scope="col"><?= $same ? 'Horaire' : 'Pendant les vacances' ?></th></tr></thead>
+                        <tbody>
+                        <?php foreach ($day['rows'] as [$group, $usual, $holiday]): ?>
+                        <tr>
+                            <th scope="row"><?= e($group) ?></th>
+                            <td>
+                                <span class="holiday-new"><?= nl2br(e($holiday ?? $usual)) ?></span>
+                                <?php if ($holiday !== null && $usual !== '—'): ?><small class="holiday-usual">au lieu de <?= e(str_replace("\n", ' · ', $usual)) ?></small><?php endif; ?>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </section>
+                <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
             <?php if (!empty($ev['notice'])): ?><p class="alert alert-warning"><strong><?= e($ev['notice']) ?></strong></p><?php endif; ?>
             <?php if (!empty($ev['closing'])): ?><p><?= e($ev['closing']) ?></p><?php endif; ?>
             <?php if (!empty($ev['signature'])): ?><p><em><?= e($ev['signature']) ?></em></p><?php endif; ?>

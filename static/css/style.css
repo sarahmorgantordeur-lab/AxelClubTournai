@@ -1001,3 +1001,19 @@ footer .contact-icon-mail { background: #fff; }
 footer .contact-icon-mail img { display: block; }
 footer .contact-icon-logo { background: none; }
 footer .contact-icon-logo img { display: block; width: 30px; height: 30px; }
+
+/* ===== Horaire spécial dans un événement ===== */
+.event-wide { grid-column: 1 / -1; }
+.holiday-schedule { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-md); margin: var(--space-md) 0; }
+.holiday-day { padding: 1rem; border: 1px solid var(--silver-light); border-top: 4px solid var(--ice-dark); border-radius: var(--radius-sm); background: #fff; }
+.holiday-day.is-same { border-top-color: var(--success); }
+.holiday-day h4 { margin: 0; color: var(--ice-deep); font-size: 1.15rem; }
+.holiday-day h4 span { margin-left: .35rem; color: var(--text-medium); font-family: inherit; font-size: .85rem; font-weight: 400; }
+.holiday-change { margin: .2rem 0 .6rem; color: var(--text-medium); font-size: .9rem; font-weight: 600; }
+.holiday-day table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.holiday-day th, .holiday-day td { padding: .45rem .4rem; border-top: 1px solid var(--silver-light); text-align: left; vertical-align: top; }
+.holiday-day thead th { border-top: 0; color: var(--text-medium); font-size: .75rem; font-weight: 600; text-transform: uppercase; }
+.holiday-day tbody th { width: 38%; font-weight: 600; color: var(--text-dark); }
+.holiday-usual { display: block; margin-top: .15rem; color: var(--text-light); font-size: .8rem; }
+.holiday-new { display: block; font-weight: 700; color: var(--ice-deep); }
+.holiday-day.is-same .holiday-new { font-weight: 400; color: var(--text-dark); }
