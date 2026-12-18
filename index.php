@@ -40,6 +40,7 @@ $routes = [
     'admin/groups'          => 'pages/admin/groups.php',
     'admin/groups/create'   => 'pages/admin/groups_create.php',
     'admin/attendance'      => 'pages/admin/attendance.php',
+    'admin/attendance/session' => 'pages/admin/attendance_session.php',
     'admin/attendance/record' => 'pages/admin/attendance_record.php',
     'admin/payments'        => 'pages/admin/payments.php',
     'admin/payments/add'    => 'pages/admin/payments_add.php',

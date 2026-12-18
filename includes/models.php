@@ -169,6 +169,41 @@ function attendance_recent(int $limit = 50): array {
     return $stmt->fetchAll();
 }
 
+// Une séance = toutes les présences de la même date et heure, sur le même site
+function attendance_sessions(int $limit, int $offset = 0): array {
+    $stmt = get_db()->prepare("SELECT a.session_date, COALESCE(a.site_id,0) AS site_id, s.name AS site_name,
+            SUM(a.status='present') AS present, SUM(a.status='absent') AS absent, COUNT(*) AS total, MAX(a.notes) AS notes
+        FROM attendances a LEFT JOIN sites s ON s.id=a.site_id
+        GROUP BY a.session_date, COALESCE(a.site_id,0)
+        ORDER BY datetime(a.session_date) DESC, a.session_date DESC LIMIT ? OFFSET ?");
+    $stmt->execute([$limit, $offset]);
+    return $stmt->fetchAll();
+}
+
+function attendance_session_count(): int {
+    return (int)get_db()->query("SELECT COUNT(*) FROM (SELECT 1 FROM attendances GROUP BY session_date, COALESCE(site_id,0))")->fetchColumn();
+}
+
+function attendance_session_people(string $date, int $site_id): array {
+    $stmt = get_db()->prepare("SELECT a.*, u.first_name, u.last_name FROM attendances a JOIN users u ON u.id=a.user_id
+        WHERE a.session_date=? AND COALESCE(a.site_id,0)=CAST(? AS INTEGER) ORDER BY name_key(u.last_name), name_key(u.first_name), u.id");
+    $stmt->execute([$date, $site_id]);
+    return $stmt->fetchAll();
+}
+
+function attendance_session_delete(string $date, int $site_id): int {
+    $stmt = get_db()->prepare("DELETE FROM attendances WHERE session_date=? AND COALESCE(site_id,0)=CAST(? AS INTEGER)");
+    $stmt->execute([$date, $site_id]);
+    return $stmt->rowCount();
+}
+
+function attendance_session_label(string $date): string {
+    $d = date_create($date);
+    if (!$d) return $date;
+    $days = [1 => 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+    return $days[(int)$d->format('N')] . ' ' . $d->format('d/m/Y') . ' à ' . $d->format('H\hi');
+}
+
 function attendance_create(array $data): void {
     get_db()->prepare("INSERT INTO attendances (user_id,session_date,status,notes,site_id,recorded_by_id) VALUES (?,?,?,?,?,?)")
         ->execute([$data['user_id'], $data['session_date'], $data['status'] ?? 'present', $data['notes'] ?? null, $data['site_id'] ?? null, $data['recorded_by_id'] ?? null]);

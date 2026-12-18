@@ -965,3 +965,33 @@ html:has(.member-modal[open]) { overflow: hidden; }
 .member-modal-body dt { flex: none; max-width: 55%; color: var(--text-medium); }
 .member-modal-body dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 .member-modal-footer { margin: 0; display: flex; justify-content: flex-end; gap: .5rem; padding: .9rem 1.5rem; border-top: 1px solid var(--silver-light); background: var(--ice-light); }
+
+/* ===== Séances de présences ===== */
+.session-list { display: flex; flex-direction: column; gap: .6rem; list-style: none; margin: var(--space-md) 0 0; padding: 0; }
+.session-open {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem 1rem;
+    width: 100%;
+    padding: .9rem 1.1rem;
+    border: 1px solid var(--silver-light);
+    border-left: 4px solid var(--ice-dark);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--text-main);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background .2s, box-shadow .2s;
+}
+.session-open:hover,
+.session-open:focus-visible { background: var(--ice-light); box-shadow: 0 4px 12px rgba(45, 106, 143, .18); }
+.session-when { font-weight: 700; color: var(--ice-deep); }
+.session-site { color: var(--text-medium); }
+.session-counts { display: flex; gap: .4rem; margin-left: auto; }
+.session-people ul { display: block; columns: 2 12rem; }
+.session-people li { padding: .3rem 0; break-inside: avoid; }
+.session-people-present h3 { color: var(--success); }
+.session-people-absent h3 { color: var(--danger); }
+.member-modal-footer form { margin: 0; }
